@@ -1,4 +1,3 @@
-```html
 <!DOCTYPE html>
 <html lang="th" class="dark">
 <head>
@@ -6,12 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>KVIS Quest: ติวสอบเข้าโรงเรียนกำเนิดวิทย์</title>
 
-  <!-- Google Fonts: Kanit & Sarabun for clean Thai readability -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@400;500;600;700&family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet" />
 
-  <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
@@ -86,16 +83,15 @@
     }
 
     .fade-up {
-      animation: fadeUp 0.28s ease-out forwards;
+      animation: fadeUp 0.25s ease-out forwards;
     }
   </style>
 </head>
 <body class="min-h-screen flex flex-col pb-24 md:pb-8">
 
-  <!-- Top Navigation Header -->
+  <!-- Top Header -->
   <header class="sticky top-0 z-40 glass-card border-b border-slate-800/80">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
-      <!-- Brand Identity -->
       <button type="button" onclick="navigateTo('hub')" class="flex items-center gap-3 text-left group focus:outline-none">
         <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-sky-400 via-indigo-500 to-purple-600 p-0.5 shadow-lg shadow-indigo-500/20 shrink-0">
           <div class="w-full h-full bg-slate-950 rounded-[10px] flex items-center justify-center">
@@ -141,7 +137,7 @@
     </div>
   </header>
 
-  <!-- Main Dynamic Content Container -->
+  <!-- Main Dynamic Content -->
   <main id="mainContent" class="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-6">
     <div class="glass-card rounded-3xl p-6 text-center text-slate-300 text-sm">
       กำลังโหลดเนื้อหาการเรียนรู้...
@@ -160,7 +156,7 @@
     </div>
   </footer>
 
-  <!-- Mobile Bottom Navigation Bar -->
+  <!-- Mobile Bottom Navigation -->
   <nav class="md:hidden fixed bottom-0 inset-x-0 z-40 glass-card border-t border-slate-800/90 px-1.5 py-1.5" aria-label="เมนูด้านล่างสำหรับมือถือ">
     <div class="grid grid-cols-6 gap-0.5">
       <button type="button" data-route="hub" onclick="navigateTo('hub')" class="bot-nav-link flex flex-col items-center justify-center py-1.5 px-0.5 rounded-xl transition-all">
@@ -186,6 +182,253 @@
       <button type="button" data-route="stats" onclick="navigateTo('stats')" class="bot-nav-link flex flex-col items-center justify-center py-1.5 px-0.5 rounded-xl transition-all relative">
         <span class="text-base leading-none mb-1">📊</span>
         <span class="text-[10px] font-heading font-medium">สถิติ</span>
+        <span id="botBookmarkDot" class="hidden absolute top-1 right-2 w-2 h-2 rounded-full bg-rose-500"></span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Modal Dialog -->
+  <div id="modalBackdrop" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm">
+    <div id="modalCard" class="glass-card w-full max-w-md rounded-3xl p-6 border border-slate-700/80 shadow-2xl fade-up"></div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toastBanner" class="fixed top-20 right-4 z-50 pointer-events-none opacity-0 -translate-y-2 transition-all duration-300">
+    <div id="toastText" class="glass-card px-4 py-3 rounded-2xl border border-sky-400/40 text-xs sm:text-sm font-medium text-white shadow-xl"></div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const SUBJECTS = {
+        math: {
+          id: 'math',
+          name: 'คณิตศาสตร์',
+          en: 'Mathematics',
+          icon: '📐',
+          gradient: 'from-sky-500 to-blue-600',
+          badge: 'bg-sky-500/15 text-sky-300 border-sky-400/30',
+          bar: 'bg-sky-400',
+          summary: 'พีชคณิต ทฤษฎีจำนวน เรขาคณิตพื้นที่ และความน่าจะเป็นเชิงวิเคราะห์'
+        },
+        physics: {
+          id: 'physics',
+          name: 'ฟิสิกส์',
+          en: 'Physics',
+          icon: '⚛️',
+          gradient: 'from-indigo-500 to-purple-600',
+          badge: 'bg-indigo-500/15 text-indigo-300 border-indigo-400/30',
+          bar: 'bg-indigo-400',
+          summary: 'แรงและกฎการเคลื่อนที่ งาน-พลังงาน ของไหล แสง และไฟฟ้ากระแสตรง'
+        },
+        chemistry: {
+          id: 'chemistry',
+          name: 'เคมี',
+          en: 'Chemistry',
+          icon: '🧪',
+          gradient: 'from-emerald-500 to-teal-600',
+          badge: 'bg-emerald-500/15 text-emerald-300 border-emerald-400/30',
+          bar: 'bg-emerald-400',
+          summary: 'ปริมาณสารสัมพันธ์ โครงสร้างอะตอม ความเข้มข้นสารละลาย และกรด-เบส'
+        },
+        biology: {
+          id: 'biology',
+          name: 'ชีววิทยา',
+          en: 'Biology',
+          icon: '🧬',
+          gradient: 'from-rose-500 to-pink-600',
+          badge: 'bg-rose-500/15 text-rose-300 border-rose-400/30',
+          bar: 'bg-rose-400',
+          summary: 'เซลล์และการลำเลียงสาร พันธุศาสตร์ สรีรวิทยา และระบบนิเวศ'
+        },
+        earth: {
+          id: 'earth',
+          name: 'โลกและดาราศาสตร์',
+          en: 'Earth & Space',
+          icon: '🪐',
+          gradient: 'from-amber-500 to-orange-600',
+          badge: 'bg-amber-500/15 text-amber-300 border-amber-400/30',
+          bar: 'bg-amber-400',
+          summary: 'ธรณีแปรสัณฐาน หินและแร่ ลมฟ้าอากาศ และตำแหน่งดาวในระบบสุริยะ'
+        },
+        research: {
+          id: 'research',
+          name: 'ทักษะวิจัย',
+          en: 'Research Skill',
+          icon: '🔬',
+          gradient: 'from-cyan-400 to-teal-500',
+          badge: 'bg-cyan-500/15 text-cyan-300 border-cyan-400/30',
+          bar: 'bg-cyan-400',
+          summary: 'ตัวแปรต้น ตัวแปรตาม ชุดควบคุม การอ่านกราฟ และความคลาดเคลื่อนการทดลอง'
+        }
+      };
+
+      const QUESTIONS = [
+        {
+          id: 'm1',
+          subject: 'math',
+          topic: 'พีชคณิตและการแยกตัวประกอบ',
+          level: 'ปานกลาง',
+          question: 'ถ้า x + 1/x = 4 แล้ว ค่าของ x³ + 1/x³ เท่ากับข้อใด',
+          choices: ['48', '52', '60', '64'],
+          answer: 1,
+          explanation: 'ยกกำลังสามทั้งสองข้างของ x + 1/x = 4:
+(x + 1/x)³ = x³ + 3(x)(1/x)(x + 1/x) + 1/x³
+64 = x³ + 3(4) + 1/x³
+x³ + 1/x³ = 64 - 12 = 52'
+        },
+        {
+          id: 'm2',
+          subject: 'math',
+          topic: 'เรขาคณิตและอัตราส่วนพื้นที่',
+          level: 'ปานกลาง',
+          question: 'สามเหลี่ยม ABC มีพื้นที่ 60 ตารางหน่วย จุด D อยู่บนด้าน BC โดย BD : DC = 2 : 3 และจุด E เป็นจุดกึ่งกลางของ AD จงหาพื้นที่สามเหลี่ยม BDE',
+          choices: ['10 ตารางหน่วย', '12 ตารางหน่วย', '15 ตารางหน่วย', '18 ตารางหน่วย'],
+          answer: 1,
+          explanation: '1) พื้นที่สามเหลี่ยม ABD ต่อ ABC เท่ากับ 2 : (2+3) = 2 : 5
+พื้นที่(ABD) = (2/5) × 60 = 24 ตารางหน่วย
+2) E เป็นจุดกึ่งกลาง AD ทำให้พื้นที่(BDE) = (1/2) × พื้นที่(ABD) = 12 ตารางหน่วย'
+        },
+        {
+          id: 'm3',
+          subject: 'math',
+          topic: 'การนับและคอมบินาทอริก',
+          level: 'ท้าทาย',
+          question: 'รหัสผ่าน 3 หลัก (ใช้เลขโดด 0–9 ซ้ำได้) ที่มีผลบวกของเลขโดดทั้งสามหลักเท่ากับ 4 สร้างได้ทั้งหมดกี่รหัส',
+          choices: ['10 รหัส', '12 รหัส', '15 รหัส', '18 รหัส'],
+          answer: 2,
+          explanation: 'สมการ a + b + c = 4 โดย a, b, c ≥ 0
+ใช้สูตร C(n + k - 1, k - 1) = C(4 + 3 - 1, 3 - 1) = C(6, 2) = 15 รหัส'
+        },
+        {
+          id: 'p1',
+          subject: 'physics',
+          topic: 'กฎการเคลื่อนที่ของนิวตัน',
+          level: 'ปานกลาง',
+          question: 'กล่องมวล 4 kg และ 6 kg วางชิดกันบนพื้นลื่น ออกแรงผลักแนวระดับ 50 N ที่กล่อง 4 kg แรงปฏิกิริยาระหว่างกล่องทั้งสองมีขนาดเท่าใด',
+          choices: ['20 N', '25 N', '30 N', '50 N'],
+          answer: 2,
+          explanation: 'ความเร่งของทั้งระบบ a = F / (m₁ + m₂) = 50 / (4 + 6) = 5 m/s²
+พิจารณาเฉพาะกล่อง 6 kg: แรงผลักจากกล่อง 4 kg คือ N = m₂ × a = 6 × 5 = 30 N'
+        },
+        {
+          id: 'p2',
+          subject: 'physics',
+          topic: 'พลังงานและแรงเสียดทาน',
+          level: 'ท้าทาย',
+          question: 'ปล่อยวัตถุมวล 2 kg จากหยุดนิ่งบนรางโค้งลื่นสูง 5 m ไถลต่อบนพื้นราบฝืด (μ = 0.25, g = 10 m/s²) วัตถุจะหยุดห่างจากจุดเริ่มต้นบนพื้นราบกี่เมตร',
+          choices: ['10 m', '15 m', '20 m', '25 m'],
+          answer: 2,
+          explanation: 'พลังงานศักย์เริ่มต้นเปลี่ยนเป็นงานต้านแรงเสียดทานทั้งหมด:
+mgh = μmgs  ⇒  h = μs
+5 = 0.25 × s  ⇒  s = 20 m'
+        },
+        {
+          id: 'p3',
+          subject: 'physics',
+          topic: 'ไฟฟ้ากระแสตรง',
+          level: 'ปานกลาง',
+          question: 'ลวดตัวนำมีความต้านทาน 12 Ω ถ้ารีดให้ยาวเป็น 2 เท่าโดยปริมาตรคงที่ ความต้านทานใหม่จะเป็นเท่าใด',
+          choices: ['6 Ω', '24 Ω', '36 Ω', '48 Ω'],
+          answer: 3,
+          explanation: 'จาก R = ρL / A เมื่อปริมาตร V = AL คงที่ และ L เพิ่มเป็น 2 เท่า พื้นที่หน้าตัด A จะลดลงเป็น A/2
+ดังนั้น R_ใหม่ = ρ(2L) / (A/2) = 4 × (ρL / A) = 4 × 12 = 48 Ω'
+        },
+        {
+          id: 'c1',
+          subject: 'chemistry',
+          topic: 'ปริมาณสารสัมพันธ์และสารกำหนดปริมาณ',
+          level: 'ปานกลาง',
+          question: 'เผาแก๊สมีเทน (CH₄) 32 g กับแก๊สออกซิเจน (O₂) 96 g สมบูรณ์ จะเกิด CO₂ กี่กรัม (C=12, H=1, O=16)',
+          choices: ['44 g', '66 g', '88 g', '132 g'],
+          answer: 1,
+          explanation: 'สมการ: CH₄ + 2O₂ → CO₂ + 2H₂O
+โมล CH₄ = 32/16 = 2 mol, โมล O₂ = 96/32 = 3 mol
+CH₄ 2 mol ต้องการ O₂ 4 mol แต่มีเพียง 3 mol ดังนั้น O₂ เป็นสารกำหนดปริมาณ
+O₂ 2 mol ให้ CO₂ 1 mol ⇒ O₂ 3 mol ให้ CO₂ 1.5 mol = 1.5 × 44 = 66 g'
+        },
+        {
+          id: 'c2',
+          subject: 'chemistry',
+          topic: 'โครงสร้างอะตอม',
+          level: 'พื้นฐาน',
+          question: 'ไอออน X²⁺ มีการจัดเรียงอิเล็กตรอน 2, 8, 8 และมีนิวตรอน 20 ตัว เลขมวลของอะตอม X คือเท่าใด',
+          choices: ['38', '40', '42', '44'],
+          answer: 1,
+          explanation: 'X²⁺ มีอิเล็กตรอน 18 ตัว แสดงว่าสูญเสียไป 2 ตัว ดังนั้นอะตอมกลาง X มีโปรตอน = 18 + 2 = 20
+เลขมวล = โปรตอน + นิวตรอน = 20 + 20 = 40'
+        },
+        {
+          id: 'c3',
+          subject: 'chemistry',
+          topic: 'การเจือจางสารละลาย',
+          level: 'ปานกลาง',
+          question: 'ต้องการเตรียมสารละลาย NaOH เข้มข้น 0.5 mol/dm³ ปริมาตร 400 cm³ จากสารละลายเข้มข้น 2.0 mol/dm³ ต้องตวงสารละลายเข้มข้นมากี่ cm³',
+          choices: ['50 cm³', '100 cm³', '150 cm³', '200 cm³'],
+          answer: 1,
+          explanation: 'ใช้สูตร C₁V₁ = C₂V₂
+2.0 × V₁ = 0.5 × 400  ⇒  V₁ = 200 / 2.0 = 100 cm³'
+        },
+        {
+          id: 'b1',
+          subject: 'biology',
+          topic: 'เซลล์และการลำเลียงสาร',
+          level: 'ปานกลาง',
+          question: 'หากใส่สารยับยั้งการสร้าง ATP ในเซลล์รากพืช กระบวนการใดจะได้รับผลกระทบทันทีมากที่สุด',
+          choices: [
+            'การแพร่ของแก๊สออกซิเจน',
+            'การออสโมซิสของน้ำเข้าสู่เซลล์',
+            'การลำเลียงแร่ธาตุแบบแอกทีฟทรานสปอร์ต (Active Transport)',
+            'การเคลื่อนที่ของน้ำผ่านผนังเซลล์'
+          ],
+          answer: 2,
+          explanation: 'Active Transport เป็นการลำเลียงสารต้านความเข้มข้นซึ่งต้องใช้พลังงาน ATP ส่วนการแพร่และออสโมซิสอาศัยพลังงานจลน์หรือความต่างศักย์ ไม่ใช้ ATP'
+        },
+        {
+          id: 'b2',
+          subject: 'biology',
+          topic: 'พันธุศาสตร์เมนเดล',
+          level: 'ท้าทาย',
+          question: 'ผสมพันธุ์ต้นถั่วลันเตาจีโนไทป์ GgRr กับ Ggrr (G = ฝักเขียวเด่น, R = เมล็ดกลมเด่น) โอกาสได้ลูกฝักเขียวและเมล็ดขรุขระเป็นเท่าใด',
+          choices: ['1/8', '3/8', '1/2', '3/4'],
+          answer: 1,
+          explanation: 'โอกาสได้ฝักเขียว (G_) จาก Gg × Gg = 3/4
+โอกาสได้เมล็ดขรุขระ (rr) จาก Rr × rr = 1/2
+โอกาสเกิดร่วมกัน = (3/4) × (1/2) = 3/8'
+        },
+        {
+          id: 'b3',
+          subject: 'biology',
+          topic: 'ระบบไหลเวียนเลือด',
+          level: 'พื้นฐาน',
+          question: 'หลอดเลือดใดที่มีออกซิเจนสูงที่สุด และนำเลือดเข้าสู่หัวใจห้องใด',
+          choices: [
+            'Pulmonary Vein เข้าสู่ Left Atrium',
+            'Aorta เข้าสู่ Left Ventricle',
+            'Pulmonary Artery เข้าสู่ Right Atrium',
+            'Vena Cava เข้าสู่ Right Ventricle'
+          ],
+          answer: 0,
+          explanation: 'หลอดเลือดพัลโมนารีเวน (Pulmonary Vein) นำเลือดที่ฟอกออกซิเจนจากปอดกลับเข้าสู่หัวใจห้องบนซ้าย (Left Atrium)'
+        },
+        {
+          id: 'e1',
+          subject: 'earth',
+          topic: 'ธรณีแปรสัณฐาน',
+          level: 'พื้นฐาน',
+          question: 'แนวเทือกเขาสูงขนาดใหญ่ เช่น เทือกเขาหิมาลัย เกิดจากการเคลื่อนที่ของแผ่นธรณีแบบใดเป็นหลัก',
+          choices: [
+            'แผ่นมหาสมุทรมุดเข้าใต้แผ่นทวีป',
+            'แผ่นทวีปเคลื่อนที่เข้าหากันและชนกัน',
+            'แผ่นธรณีเคลื่อนที่แยกออกจากกัน',
+            'แผ่นธรณีไถลผ่านกันในแนวราบ'
+          ],
+          answer: 1,
+          explanation: 'เมื่อแผ่นเปลือกโลกภาคพื้นทวีป 2 แผ่นชนกัน ทั้งสองแผ่นมีความหนาแน่นใกล้เคียงกัน จึงเกิดการโก่งตัวและยกตัวขึ้นเป็นเทือกเขาสูงขนาดใหญ่'
+        },
+        {
+          id: 'edium">สถิติ</span>
         <span id="botBookmarkDot" class="hidden absolute top-1 right-2 w-2 h-2 rounded-full bg-rose-500"></span>
       </button>
     </div>
