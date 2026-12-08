@@ -3,6 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <!-- หมายเหตุ: Meta CSP ไม่เทียบเท่า HTTP Response Headers (เช่น ไม่รองรับ frame-ancestors, HSTS, X-Content-Type-Options) -->
+  <meta
+    http-equiv="Content-Security-Policy"
+    content="default-src 'none'; script-src 'self' 'unsafe-inline' https://cdn.tailwindcss.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'none'; base-uri 'self'; form-action 'none';"
+  />
   <title>KVIS Quest: ติวสอบเข้าโรงเรียนกำเนิดวิทย์</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -35,7 +41,7 @@
       color: #F8FAFC;
       font-family: 'Sarabun', sans-serif;
       overflow-x: hidden;
-    }
+      }
     h1, h2, h3, h4, .font-heading { font-family: 'Kanit', sans-serif; }
     .glass-card {
       background: rgba(15, 23, 42, 0.85);
@@ -50,7 +56,7 @@
 
   <header class="sticky top-0 z-40 glass-card border-b border-slate-800/80">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
-      <button type="button" onclick="goPage('hub')" class="flex items-center gap-3 text-left focus:outline-none">
+      <button type="button" data-action="go-page" data-arg="hub" class="flex items-center gap-3 text-left focus:outline-none">
         <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-sky-400 to-indigo-600 flex items-center justify-center text-slate-950 font-heading font-bold text-lg shrink-0">
           K
         </div>
@@ -61,15 +67,15 @@
       </button>
 
       <nav class="hidden md:flex items-center gap-1 bg-slate-900/90 p-1.5 rounded-2xl border border-slate-800">
-        <button type="button" data-nav="hub" onclick="goPage('hub')" class="nav-top px-3 py-2 rounded-xl text-sm font-heading">🏠 หน้าหลัก</button>
-        <button type="button" data-nav="guide" onclick="goPage('guide')" class="nav-top px-3 py-2 rounded-xl text-sm font-heading">📖 คู่มือสอบ</button>
-        <button type="button" data-nav="practice" onclick="goPage('practice')" class="nav-top px-3 py-2 rounded-xl text-sm font-heading">📚 ฝึกโจทย์</button>
-        <button type="button" data-nav="research" onclick="goPage('research')" class="nav-top px-3 py-2 rounded-xl text-sm font-heading">🔬 วิจัย</button>
-        <button type="button" data-nav="mock" onclick="goPage('mock')" class="nav-top px-3 py-2 rounded-xl text-sm font-heading">⏱️ สนามสอบ</button>
-        <button type="button" data-nav="stats" onclick="goPage('stats')" class="nav-top px-3 py-2 rounded-xl text-sm font-heading">📊 สถิติ</button>
+        <button type="button" data-nav="hub" data-action="go-page" data-arg="hub" class="nav-top px-3 py-2 rounded-xl text-sm font-heading">🏠 หน้าหลัก</button>
+        <button type="button" data-nav="guide" data-action="go-page" data-arg="guide" class="nav-top px-3 py-2 rounded-xl text-sm font-heading">📖 คู่มือสอบ</button>
+        <button type="button" data-nav="practice" data-action="go-page" data-arg="practice" class="nav-top px-3 py-2 rounded-xl text-sm font-heading">📚 ฝึกโจทย์</button>
+        <button type="button" data-nav="research" data-action="go-page" data-arg="research" class="nav-top px-3 py-2 rounded-xl text-sm font-heading">🔬 วิจัย</button>
+        <button type="button" data-nav="mock" data-action="go-page" data-arg="mock" class="nav-top px-3 py-2 rounded-xl text-sm font-heading">⏱️ สนามสอบ</button>
+        <button type="button" data-nav="stats" data-action="go-page" data-arg="stats" class="nav-top px-3 py-2 rounded-xl text-sm font-heading">📊 สถิติ</button>
       </nav>
 
-      <button type="button" onclick="pickAlias()" class="tap-btn flex items-center gap-2 bg-slate-800/90 hover:bg-slate-800 border border-slate-700 rounded-full pl-2 pr-3 py-1.5">
+      <button type="button" data-action="pick-alias" class="tap-btn flex items-center gap-2 bg-slate-800/90 hover:bg-slate-800 border border-slate-700 rounded-full pl-2 pr-3 py-1.5">
         <span id="uiAvatar" class="w-8 h-8 rounded-full bg-sky-500/20 flex items-center justify-center text-base">🧑‍🔬</span>
         <div class="text-left">
           <div id="uiAlias" class="text-xs sm:text-sm font-heading font-semibold text-white max-w-[95px] truncate">นักวิจัยรุ่นเยาว์</div>
@@ -85,36 +91,36 @@
       <h1 class="font-heading text-2xl sm:text-4xl font-bold text-white leading-tight">เตรียมความพร้อมสอบเข้าโรงเรียนกำเนิดวิทย์<br /><span class="text-sky-300">เข้าใจง่าย ทันเวลา แม้มีเวลาอ่านน้อย</span></h1>
       <p class="text-xs sm:text-base text-slate-300 leading-relaxed max-w-3xl">รวมคู่มือแนวข้อสอบ จำนวนข้อโดยประมาณ แผนติวเร่งรัด คลังโจทย์แยกวิชา กรณีศึกษาทักษะวิจัย และสนามสอบจำลองจับเวลา</p>
       <div class="flex flex-wrap gap-3 pt-1">
-        <button type="button" onclick="goPage('guide')" class="tap-btn px-5 py-2.5 rounded-2xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-heading font-bold text-sm">📖 คู่มือและแนวสอบ</button>
-        <button type="button" onclick="goPage('practice')" class="tap-btn px-5 py-2.5 rounded-2xl bg-slate-800 hover:bg-slate-700 text-white font-heading text-sm">📚 เริ่มฝึกโจทย์</button>
-        <button type="button" onclick="goPage('mock')" class="tap-btn px-5 py-2.5 rounded-2xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/40 text-emerald-300 font-heading text-sm">⏱️ จำลองสนามสอบ</button>
+        <button type="button" data-action="go-page" data-arg="guide" class="tap-btn px-5 py-2.5 rounded-2xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-heading font-bold text-sm">📖 คู่มือและแนวสอบ</button>
+        <button type="button" data-action="go-page" data-arg="practice" class="tap-btn px-5 py-2.5 rounded-2xl bg-slate-800 hover:bg-slate-700 text-white font-heading text-sm">📚 เริ่มฝึกโจทย์</button>
+        <button type="button" data-action="go-page" data-arg="mock" class="tap-btn px-5 py-2.5 rounded-2xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/40 text-emerald-300 font-heading text-sm">⏱️ จำลองสนามสอบ</button>
       </div>
     </section>
 
     <section class="space-y-3">
       <h2 class="font-heading text-lg sm:text-xl font-bold text-white">รายวิชาหลักที่ออกสอบ</h2>
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-        <button type="button" onclick="openSubj('math')" class="glass-card rounded-2xl p-4 text-left hover:border-sky-400/40 transition-all">
+        <button type="button" data-action="open-subj" data-arg="math" class="glass-card rounded-2xl p-4 text-left hover:border-sky-400/40 transition-all">
           <div class="text-2xl mb-1.5">📐</div>
           <div class="font-heading font-semibold text-white">คณิตศาสตร์</div>
           <div class="text-xs text-slate-400 mt-1">พีชคณิต เรขาคณิตพื้นที่ การนับ และตรรกะ</div>
         </button>
-        <button type="button" onclick="openSubj('physics')" class="glass-card rounded-2xl p-4 text-left hover:border-sky-400/40 transition-all">
+        <button type="button" data-action="open-subj" data-arg="physics" class="glass-card rounded-2xl p-4 text-left hover:border-sky-400/40 transition-all">
           <div class="text-2xl mb-1.5">⚛️</div>
           <div class="font-heading font-semibold text-white">ฟิสิกส์</div>
           <div class="text-xs text-slate-400 mt-1">แรงและการเคลื่อนที่ พลังงาน และไฟฟ้า</div>
         </button>
-        <button type="button" onclick="openSubj('chemistry')" class="glass-card rounded-2xl p-4 text-left hover:border-sky-400/40 transition-all">
+        <button type="button" data-action="open-subj" data-arg="chemistry" class="glass-card rounded-2xl p-4 text-left hover:border-sky-400/40 transition-all">
           <div class="text-2xl mb-1.5">🧪</div>
           <div class="font-heading font-semibold text-white">เคมี</div>
           <div class="text-xs text-slate-400 mt-1">ปริมาณสารสัมพันธ์ โครงสร้างอะตอม และสารละลาย</div>
         </button>
-        <button type="button" onclick="openSubj('biology')" class="glass-card rounded-2xl p-4 text-left hover:border-sky-400/40 transition-all">
+        <button type="button" data-action="open-subj" data-arg="biology" class="glass-card rounded-2xl p-4 text-left hover:border-sky-400/40 transition-all">
           <div class="text-2xl mb-1.5">🧬</div>
           <div class="font-heading font-semibold text-white">ชีววิทยา</div>
           <div class="text-xs text-slate-400 mt-1">เซลล์และการลำเลียงสาร พันธุศาสตร์ และสรีรวิทยา</div>
         </button>
-        <button type="button" onclick="openSubj('earth')" class="glass-card rounded-2xl p-4 text-left hover:border-sky-400/40 transition-all">
+        <button type="button" data-action="open-subj" data-arg="earth" class="glass-card rounded-2xl p-4 text-left hover:border-sky-400/40 transition-all">
           <div class="text-2xl mb-1.5">🪐</div>
           <div class="font-heading font-semibold text-white">โลกและดาราศาสตร์</div>
           <div class="text-xs text-slate-400 mt-1">ธรณีแปรสัณฐาน ฤดูกาล และบรรยากาศ</div>
@@ -122,416 +128,799 @@
       </div>
     </section>
   </main>
-
   <footer class="max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 pb-6">
     <div class="glass-card rounded-2xl p-4 sm:p-5 border border-slate-800/90 text-xs sm:text-sm text-slate-300 space-y-1.5">
       <p class="font-heading text-sky-200">
         📌 <strong>ข้อชี้แจงลิขสิทธิ์และความเป็นอิสระ (Disclaimer):</strong> เว็บไซต์นี้จัดทำขึ้นโดยผู้จัดทำอิสระเพื่อเป็นสื่อการเรียนรู้และแบ่งปันแนวทางการเตรียมตัวสอบเข้าโรงเรียนกำเนิดวิทย์ (KVIS) ฟรีเท่านั้น <strong>ไม่ใช่เว็บไซต์อย่างเป็นทางการของโรงเรียนกำเนิดวิทย์</strong> และไม่มีการใช้ตราสัญลักษณ์หรือข้อสอบเก่าฉบับลิขสิทธิ์ของทางโรงเรียน
       </p>
       <p class="text-slate-400 text-xs">
-        🔒 <strong>นโยบายไม่เก็บข้อมูลส่วนตัว (Zero Personal Data Collection):</strong> เว็บไซต์นี้ไม่ให้กรอกชื่อจริง อีเมล หรือข้อมูลส่วนบุคคลใด ๆ และไม่มีการส่งข้อมูลออกไปยังเซิร์ฟเวอร์ภายนอก ข้อมูลการฝึกทำโจทย์ถูกเก็บชั่วคราวใน <code>sessionStorage</code> ของเบราว์เซอร์เท่านั้น และจะถูกล้างออกเมื่อปิดแท็บหรือกดล้างข้อมูล
+        🔒 <strong>นโยบายความเป็นส่วนตัว (Zero Personal Data Collection):</strong> เว็บไซต์นี้ไม่ให้กรอกชื่อจริง อีเมล หรือข้อมูลส่วนบุคคลใด ๆ ไม่มีระบบบัญชีผู้ใช้ และไม่มีการติดตามพฤติกรรม (Analytics) ข้อมูลการฝึกทำโจทย์และสถิติถูกเก็บชั่วคราวใน <code>sessionStorage</code> ของเบราว์เซอร์เท่านั้น (ผู้ใช้สามารถแก้ไขค่าในเครื่องตนเองได้ จึงไม่ถือเป็นหลักฐานยืนยันผลอย่างเป็นทางการ) และจะถูกล้างออกเมื่อปิดแท็บหรือกดล้างข้อมูล ทั้งนี้ เบราว์เซอร์จะเชื่อมต่อกับบริการภายนอก (Tailwind CSS CDN และ Google Fonts) เพื่อโหลดรูปแบบการแสดงผลและฟอนต์เท่านั้น
       </p>
     </div>
   </footer>
 
   <nav class="md:hidden fixed bottom-0 inset-x-0 z-40 glass-card border-t border-slate-800/90 px-1.5 py-1.5">
     <div class="grid grid-cols-6 gap-0.5">
-      <button type="button" data-nav="hub" onclick="goPage('hub')" class="nav-bot flex flex-col items-center justify-center py-1.5 rounded-xl"><span class="text-base mb-0.5">🏠</span><span class="text-[10px] font-heading">หน้าหลัก</span></button>
-      <button type="button" data-nav="guide" onclick="goPage('guide')" class="nav-bot flex flex-col items-center justify-center py-1.5 rounded-xl"><span class="text-base mb-0.5">📖</span><span class="text-[10px] font-heading">คู่มือสอบ</span></button>
-      <button type="button" data-nav="practice" onclick="goPage('practice')" class="nav-bot flex flex-col items-center justify-center py-1.5 rounded-xl"><span class="text-base mb-0.5">📚</span><span class="text-[10px] font-heading">ฝึกโจทย์</span></button>
-      <button type="button" data-nav="research" onclick="goPage('research')" class="nav-bot flex flex-col items-center justify-center py-1.5 rounded-xl"><span class="text-base mb-0.5">🔬</span><span class="text-[10px] font-heading">วิจัย</span></button>
-      <button type="button" data-nav="mock" onclick="goPage('mock')" class="nav-bot flex flex-col items-center justify-center py-1.5 rounded-xl"><span class="text-base mb-0.5">⏱️</span><span class="text-[10px] font-heading">สนามสอบ</span></button>
-      <button type="button" data-nav="stats" onclick="goPage('stats')" class="nav-bot flex flex-col items-center justify-center py-1.5 rounded-xl"><span class="text-base mb-0.5">📊</span><span class="text-[10px] font-heading">สถิติ</span></button>
+      <button type="button" data-nav="hub" data-action="go-page" data-arg="hub" class="nav-bot flex flex-col items-center justify-center py-1.5 rounded-xl"><span class="text-base mb-0.5">🏠</span><span class="text-[10px] font-heading">หน้าหลัก</span></button>
+      <button type="button" data-nav="guide" data-action="go-page" data-arg="guide" class="nav-bot flex flex-col items-center justify-center py-1.5 rounded-xl"><span class="text-base mb-0.5">📖</span><span class="text-[10px] font-heading">คู่มือสอบ</span></button>
+      <button type="button" data-nav="practice" data-action="go-page" data-arg="practice" class="nav-bot flex flex-col items-center justify-center py-1.5 rounded-xl"><span class="text-base mb-0.5">📚</span><span class="text-[10px] font-heading">ฝึกโจทย์</span></button>
+      <button type="button" data-nav="research" data-action="go-page" data-arg="research" class="nav-bot flex flex-col items-center justify-center py-1.5 rounded-xl"><span class="text-base mb-0.5">🔬</span><span class="text-[10px] font-heading">วิจัย</span></button>
+      <button type="button" data-nav="mock" data-action="go-page" data-arg="mock" class="nav-bot flex flex-col items-center justify-center py-1.5 rounded-xl"><span class="text-base mb-0.5">⏱️</span><span class="text-[10px] font-heading">สนามสอบ</span></button>
+      <button type="button" data-nav="stats" data-action="go-page" data-arg="stats" class="nav-bot flex flex-col items-center justify-center py-1.5 rounded-xl"><span class="text-base mb-0.5">📊</span><span class="text-[10px] font-heading">สถิติ</span></button>
     </div>
   </nav>
 
   <script>
-    var APP = {
-      page: 'hub',
-      alias: 'นักวิจัยรุ่นเยาว์',
-      avatar: '🧑‍🔬',
-      subj: 'all',
-      qIdx: 0,
-      picked: null,
-      shown: false,
-      rIdx: 0,
-      rPicked: null,
-      rShown: false,
-      attempts: {},
-      bookmarks: [],
-      mockList: null,
-      mockIdx: 0,
-      mockAns: {},
-      mockSec: 0,
-      mockDone: false,
-      mockScore: 0,
-      mockTimer: null
-    };
+    (function () {
+      'use strict';
 
-    var SUBJ_INFO = {
-      math: { name: 'คณิตศาสตร์', icon: '📐', desc: 'พีชคณิต เรขาคณิตพื้นที่ การนับ และตรรกะ' },
-      physics: { name: 'ฟิสิกส์', icon: '⚛️', desc: 'แรงและการเคลื่อนที่ พลังงาน และไฟฟ้า' },
-      chemistry: { name: 'เคมี', icon: '🧪', desc: 'ปริมาณสารสัมพันธ์ โครงสร้างอะตอม และสารละลาย' },
-      biology: { name: 'ชีววิทยา', icon: '🧬', desc: 'เซลล์และการลำเลียงสาร พันธุศาสตร์ และสรีรวิทยา' },
-      earth: { name: 'โลกและดาราศาสตร์', icon: '🪐', desc: 'ธรณีแปรสัณฐาน ฤดูกาล และบรรยากาศ' }
-    };
-
-    var BANK = [
-      { id: 'q1', s: 'math', t: 'พีชคณิต', q: 'ถ้า x + 1/x = 4 แล้ว x³ + 1/x³ เท่ากับเท่าใด', c: ['48', '52', '60', '64'], a: 1, exp: '(x + 1/x)³ = x³ + 3(x + 1/x) + 1/x³ → 64 = x³ + 12 + 1/x³ → ได้ 52' },
-      { id: 'q2', s: 'math', t: 'เรขาคณิต', q: 'สามเหลี่ยม ABC พื้นที่ 60 ตร.หน่วย จุด D บน BC โดย BD:DC = 2:3 และ E เป็นจุดกึ่งกลาง AD พื้นที่สามเหลี่ยม BDE เท่ากับเท่าใด', c: ['10 ตร.หน่วย', '12 ตร.หน่วย', '15 ตร.หน่วย', '18 ตร.หน่วย'], a: 1, exp: 'พื้นที่ ABD = (2/5) × 60 = 24 และ E แบ่งครึ่ง AD จึงได้พื้นที่ BDE = 12 ตร.หน่วย' },
-      { id: 'q3', s: 'physics', t: 'กฎนิวตัน', q: 'กล่อง 4 kg และ 6 kg วางชิดกันบนพื้นลื่น ผลักกล่อง 4 kg ด้วยแรง 50 N แรงระหว่างกล่องทั้งสองเป็นเท่าใด', c: ['20 N', '25 N', '30 N', '50 N'], a: 2, exp: 'ความเร่ง a = 50 / (4+6) = 5 m/s² แรงผลักกล่อง 6 kg คือ 6 × 5 = 30 N' },
-      { id: 'q4', s: 'physics', t: 'ไฟฟ้า', q: 'ลวดต้านทาน 12 Ω รีดให้ยาวเป็น 2 เท่าโดยปริมาตรคงที่ ความต้านทานใหม่เป็นเท่าใด', c: ['6 Ω', '24 Ω', '36 Ω', '48 Ω'], a: 3, exp: 'ความยาวเพิ่ม 2 เท่า พื้นที่หน้าตัดลดลงครึ่งหนึ่ง ความต้านทานจึงเป็น 4 × 12 = 48 Ω' },
-      { id: 'q5', s: 'chemistry', t: 'ปริมาณสารสัมพันธ์', q: 'เผา CH₄ 32 g กับ O₂ 96 g สมบูรณ์ จะเกิด CO₂ กี่กรัม (C=12, H=1, O=16)', c: ['44 g', '66 g', '88 g', '132 g'], a: 1, exp: 'CH₄ = 2 mol, O₂ = 3 mol (สารกำหนดปริมาณ) เกิด CO₂ = 1.5 mol × 44 = 66 g' },
-      { id: 'q6', s: 'chemistry', t: 'โครงสร้างอะตอม', q: 'ไอออน X²⁺ มีอิเล็กตรอน 2, 8, 8 และนิวตรอน 20 ตัว เลขมวลของอะตอม X คือเท่าใด', c: ['38', '40', '42', '44'], a: 1, exp: 'อะตอม X มีโปรตอน 18 + 2 = 20 รวมนิวตรอน 20 ได้เลขมวล 40' },
-      { id: 'q7', s: 'biology', t: 'เซลล์และการลำเลียง', q: 'หากยับยั้งการสร้าง ATP ในรากพืช กระบวนการใดกระทบโดยตรงที่สุด', c: ['การแพร่ O₂', 'การออสโมซิสของน้ำ', 'Active Transport แร่ธาตุ', 'การซึมผ่านผนังเซลล์'], a: 2, exp: 'Active Transport ต้องใช้พลังงาน ATP ในการลำเลียงสารต้านความเข้มข้น' },
-      { id: 'q8', s: 'biology', t: 'พันธุศาสตร์', q: 'ผสม GgRr กับ Ggrr (G=ฝักเขียวเด่น, R=เมล็ดกลมเด่น) โอกาสได้ฝักเขียวเมล็ดขรุขระเป็นเท่าใด', c: ['1/8', '3/8', '1/2', '3/4'], a: 1, exp: 'โอกาสได้ G_ เท่ากับ 3/4 และ rr เท่ากับ 1/2 คูณกันได้ 3/8' },
-      { id: 'q9', s: 'earth', t: 'ธรณีแปรสัณฐาน', q: 'เทือกเขาหิมาลัยเกิดจากการเคลื่อนที่ของแผ่นธรณีแบบใดเป็นหลัก', c: ['มหาสมุทรมุดทวีป', 'ทวีปชนทวีป', 'แยกออกจากกัน', 'ไถลผ่านกัน'], a: 1, exp: 'แผ่นทวีปชนกันมีความหนาแน่นใกล้เคียงกัน จึงยกตัวเป็นเทือกเขาสูง' },
-      { id: 'q10', s: 'earth', t: 'ดาราศาสตร์', q: 'สาเหตุหลักที่ทำให้เกิดฤดูกาลบนโลกคือข้อใด', c: ['ระยะห่างจากดวงอาทิตย์', 'แกนโลกเอียงประมาณ 23.5°', 'ความเร็วหมุนรอบตัวเอง', 'แรงดึงดูดดวงจันทร์'], a: 1, exp: 'แกนโลกเอียง 23.5° ทำให้มุมตกกระทบของแสงอาทิตย์เปลี่ยนไปตลอดรอบปี' }
-    ];
-
-    var LABS = [
-      {
-        title: 'กรณีศึกษา 1: ความเข้มแสงกับการสังเคราะห์ด้วยแสง',
-        ctx: 'วางสาหร่ายหางกระรอกในสารละลายโซเดียมไบคาร์บอเนต 0.5% อุณหภูมิคงที่ แล้วเปลี่ยนความเข้มแสงและนับฟองแก๊สต่อนาที',
-        ind: 'ความเข้มแสง',
-        dep: 'จำนวนฟองแก๊สต่อนาที',
-        ctrl: 'ชนิดสาหร่าย ความเข้มข้นสารละลาย และอุณหภูมิ',
-        vals: [1, 8, 22, 34, 35],
-        lbls: ['มืด', 'น้อย', 'กลาง', 'สูง', 'อิ่มตัว'],
-        q: 'ข้อสรุปใดถูกต้องที่สุดจากผลการทดลองนี้',
-        c: ['อัตราเพิ่มตามแสงจนถึงจุดอิ่มตัว', 'ฟองแก๊สคือไนโตรเจนล้วน', 'เพิ่มแสงเท่าไรฟองแก๊สก็ไม่ตัน', 'อุณหภูมิไม่มีผลต่อพืช'],
-        a: 0,
-        exp: 'เมื่อถึงจุดอิ่มตัวแสง อัตราการสังเคราะห์ด้วยแสงจะเริ่มคงที่แม้เพิ่มความเข้มแสง'
-      },
-      {
-        title: 'กรณีศึกษา 2: ค่า pH กับการทำงานของเอนไซม์คาตาเลส',
-        ctx: 'เติมเอนไซม์คาตาเลสลงใน H₂O₂ ที่ระดับ pH ต่าง ๆ แล้ววัดปริมาตรแก๊สที่เกิดขึ้นใน 1 นาที',
-        ind: 'ค่า pH ของระบบ',
-        dep: 'ปริมาตรแก๊สใน 1 นาที (cm³)',
-        ctrl: 'ความเข้มข้น H₂O₂ ปริมาณเอนไซม์ และอุณหภูมิ',
-        vals: [4, 16, 38, 14, 2],
-        lbls: ['pH 3', 'pH 5', 'pH 7', 'pH 9', 'pH 11'],
-        q: 'เหตุใดที่ pH 3 และ pH 11 จึงเกิดแก๊สน้อยกว่า pH 7',
-        c: ['โครงสร้างเอนไซม์เสียสภาพในกรด/เบสจัด', 'H₂O₂ กลายเป็นน้ำแข็ง', 'เอนไซม์ชอบกรดแก่ที่สุด', 'แก๊สละลายหมดในกรด'],
-        a: 0,
-        exp: 'เอนไซม์มีช่วง pH ที่เหมาะสม หากกรดหรือเบสจัดเกินไปโครงสร้างบริเวณเร่งจะเปลี่ยน'
-      }
-    ];
-
-    function esc(s) {
-      return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-    }
-
-    function saveSession() {
-      try {
-        if (window.sessionStorage) {
-          window.sessionStorage.setItem('kvis_quest_v4', JSON.stringify({
-            alias: APP.alias,
-            avatar: APP.avatar,
-            attempts: APP.attempts,
-            bookmarks: APP.bookmarks
-          }));
-        }
-      } catch (e) {}
-    }
-
-    function loadSession() {
-      try {
-        if (!window.sessionStorage) return;
-        var raw = window.sessionStorage.getItem('kvis_quest_v4');
-        if (!raw) return;
-        var d = JSON.parse(raw);
-        if (d.alias) APP.alias = d.alias;
-        if (d.avatar) APP.avatar = d.avatar;
-        if (d.attempts) APP.attempts = d.attempts;
-        if (Array.isArray(d.bookmarks)) APP.bookmarks = d.bookmarks;
-      } catch (e) {}
-    }
-
-    function syncNav() {
-      var a = document.getElementById('uiAlias');
-      var av = document.getElementById('uiAvatar');
-      if (a) a.textContent = APP.alias;
-      if (av) av.textContent = APP.avatar;
-
-      var tops = document.querySelectorAll('.nav-top');
-      for (var i = 0; i < tops.length; i++) {
-        var on = tops[i].getAttribute('data-nav') === APP.page;
-        tops[i].className = 'nav-top px-3 py-2 rounded-xl text-sm font-heading ' + (on ? 'bg-sky-500/20 text-sky-300 border border-sky-400/40' : 'text-slate-400 hover:text-white');
-      }
-      var bots = document.querySelectorAll('.nav-bot');
-      for (var j = 0; j < bots.length; j++) {
-        var bon = bots[j].getAttribute('data-nav') === APP.page;
-        bots[j].className = 'nav-bot flex flex-col items-center justify-center py-1.5 rounded-xl ' + (bon ? 'bg-sky-500/20 text-sky-300' : 'text-slate-400');
-      }
-    }
-
-    function pickAlias() {
-      var list = [
+      var SESSION_KEY = 'kvis_quest_v4';
+      var MAX_SESSION_BYTES = 50000;
+      var ALIAS_LIST = [
         { a: 'นักวิจัยรุ่นเยาว์', v: '🧑‍🔬' },
         { a: 'นักคิดสายวิทย์', v: '🔬' },
         { a: 'นักสำรวจตัวเลข', v: '📐' },
         { a: 'นักล่าคำตอบ', v: '💡' }
       ];
-      var idx = 0;
-      for (var i = 0; i < list.length; i++) {
-        if (list[i].a === APP.alias) idx = (i + 1) % list.length;
-      }
-      APP.alias = list[idx].a;
-      APP.avatar = list[idx].v;
-      saveSession();
-      syncNav();
-    }
+      var APP = {
+        page: 'hub',
+        alias: 'นักวิจัยรุ่นเยาว์',
+        avatar: '🧑‍🔬',
+        subj: 'all',
+        qIdx: 0,
+        picked: null,
+        shown: false,
+        rIdx: 0,
+        rPicked: null,
+        rShown: false,
+        attempts: {},
+        bookmarks: [],
+        mockList: null,
+        mockIdx: 0,
+        mockAns: {},
+        mockSec: 0,
+        mockDone: false,
+        mockScore: 0,
+        mockTimer: null
+      };
 
-    function logAns(id, ok) {
-      var prev = APP.attempts[id] || { n: 0, c: 0, ok: false };
-      APP.attempts[id] = { n: prev.n + 1, c: prev.c + (ok ? 1 : 0), ok: ok };
-      if (!ok && APP.bookmarks.indexOf(id) === -1) APP.bookmarks.push(id);
-      if (ok) APP.bookmarks = APP.bookmarks.filter(function (x) { return x !== id; });
-      saveSession();
-    }
+     var SUBJ_INFO = {
+        math: { name: 'คณิตศาสตร์', icon: '📐', desc: 'พีชคณิต เรขาคณิตพื้นที่ การนับ และตรรกะ' },
+        physics: { name: 'ฟิสิกส์', icon: '⚛️', desc: 'แรงและการเคลื่อนที่ พลังงาน และไฟฟ้า' },
+        chemistry: { name: 'เคมี', icon: '🧪', desc: 'ปริมาณสารสัมพันธ์ โครงสร้างอะตอม และสารละลาย' },
+        biology: { name: 'ชีววิทยา', icon: '🧬', desc: 'เซลล์และการลำเลียงสาร พันธุศาสตร์ และสรีรวิทยา' },
+        earth: { name: 'โลกและดาราศาสตร์', icon: '🪐', desc: 'ธรณีแปรสัณฐาน ฤดูกาล และบรรยากาศ' }
+      };
 
-    function viewHub() {
-      var keys = ['math', 'physics', 'chemistry', 'biology', 'earth'];
-      var cards = '';
-      for (var i = 0; i < keys.length; i++) {
-        var k = keys[i];
-        var info = SUBJ_INFO[k];
-        cards += '<button type="button" onclick="openSubj(\'' + k + '\')" class="glass-card rounded-2xl p-4 text-left hover:border-sky-400/40 transition-all"><div class="text-2xl mb-1.5">' + info.icon + '</div><div class="font-heading font-semibold text-white">' + esc(info.name) + '</div><div class="text-xs text-slate-400 mt-1">' + esc(info.desc) + '</div></button>';
-      }
-      return (
-        '<div class="space-y-6">' +
-        '<section class="glass-card rounded-3xl p-5 sm:p-7 border border-sky-500/20 space-y-4">' +
-        '<div class="inline-block text-xs font-heading px-3 py-1 rounded-full bg-sky-500/15 text-sky-300 border border-sky-400/30">KVIS Quest • เตรียมสอบเข้า ม.4</div>' +
-        '<h1 class="font-heading text-2xl sm:text-4xl font-bold text-white leading-tight">เตรียมความพร้อมสอบเข้าโรงเรียนกำเนิดวิทย์<br /><span class="text-sky-300">เข้าใจง่าย ทันเวลา แม้มีเวลาอ่านน้อย</span></h1>' +
-        '<p class="text-xs sm:text-base text-slate-300 leading-relaxed max-w-3xl">รวมคู่มือแนวข้อสอบ จำนวนข้อโดยประมาณ แผนติวเร่งรัด คลังโจทย์แยกวิชา กรณีศึกษาทักษะวิจัย และสนามสอบจำลองจับเวลา</p>' +
-        '<div class="flex flex-wrap gap-3 pt-1">' +
-        '<button type="button" onclick="goPage(\'guide\')" class="tap-btn px-5 py-2.5 rounded-2xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-heading font-bold text-sm">📖 คู่มือและแนวสอบ</button>' +
-        '<button type="button" onclick="goPage(\'practice\')" class="tap-btn px-5 py-2.5 rounded-2xl bg-slate-800 hover:bg-slate-700 text-white font-heading text-sm">📚 เริ่มฝึกโจทย์</button>' +
-        '<button type="button" onclick="goPage(\'mock\')" class="tap-btn px-5 py-2.5 rounded-2xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/40 text-emerald-300 font-heading text-sm">⏱️ จำลองสนามสอบ</button>' +
-        '</div></section>' +
-        '<section class="space-y-3"><h2 class="font-heading text-lg sm:text-xl font-bold text-white">รายวิชาหลักที่ออกสอบ</h2><div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">' + cards + '</div></section></div>'
-      );
-    }
+      var BANK = [
+        { id: 'q1', s: 'math', t: 'พีชคณิต', q: 'ถ้า x + 1/x = 4 แล้ว x³ + 1/x³ เท่ากับเท่าใด', c: ['48', '52', '60', '64'], a: 1, exp: '(x + 1/x)³ = x³ + 3(x + 1/x) + 1/x³ → 64 = x³ + 12 + 1/x³ → ได้ 52' },
+        { id: 'q2', s: 'math', t: 'เรขาคณิต', q: 'สามเหลี่ยม ABC พื้นที่ 60 ตร.หน่วย จุด D บน BC โดย BD:DC = 2:3 และ E เป็นจุดกึ่งกลาง AD พื้นที่สามเหลี่ยม BDE เท่ากับเท่าใด', c: ['10 ตร.หน่วย', '12 ตร.หน่วย', '15 ตร.หน่วย', '18 ตร.หน่วย'], a: 1, exp: 'พื้นที่ ABD = (2/5) × 60 = 24 และ E แบ่งครึ่ง AD จึงได้พื้นที่ BDE = 12 ตร.หน่วย' },
+        { id: 'q3', s: 'physics', t: 'กฎนิวตัน', q: 'กล่อง 4 kg และ 6 kg วางชิดกันบนพื้นลื่น ผลักกล่อง 4 kg ด้วยแรง 50 N แรงระหว่างกล่องทั้งสองเป็นเท่าใด', c: ['20 N', '25 N', '30 N', '50 N'], a: 2, exp: 'ความเร่ง a = 50 / (4+6) = 5 m/s² แรงผลักกล่อง 6 kg คือ 6 × 5 = 30 N' },
+        { id: 'q4', s: 'physics', t: 'ไฟฟ้า', q: 'ลวดต้านทาน 12 Ω รีดให้ยาวเป็น 2 เท่าโดยปริมาตรคงที่ ความต้านทานใหม่เป็นเท่าใด', c: ['6 Ω', '24 Ω', '36 Ω', '48 Ω'], a: 3, exp: 'ความยาวเพิ่ม 2 เท่า พื้นที่หน้าตัดลดลงครึ่งหนึ่ง ความต้านทานจึงเป็น 4 × 12 = 48 Ω' },
+        { id: 'q5', s: 'chemistry', t: 'ปริมาณสารสัมพันธ์', q: 'เผา CH₄ 32 g กับ O₂ 96 g สมบูรณ์ จะเกิด CO₂ กี่กรัม (C=12, H=1, O=16)', c: ['44 g', '66 g', '88 g', '132 g'], a: 1, exp: 'CH₄ = 2 mol, O₂ = 3 mol (สารกำหนดปริมาณ) เกิด CO₂ = 1.5 mol × 44 = 66 g' },
+        { id: 'q6', s: 'chemistry', t: 'โครงสร้างอะตอม', q: 'ไอออน X²⁺ มีอิเล็กตรอน 2, 8, 8 และนิวตรอน 20 ตัว เลขมวลของอะตอม X คือเท่าใด', c: ['38', '40', '42', '44'], a: 1, exp: 'อะตอม X มีโปรตอน 18 + 2 = 20 รวมนิวตรอน 20 ได้เลขมวล 40' },
+        { id: 'q7', s: 'biology', t: 'เซลล์และการลำเลียง', q: 'หากยับยั้งการสร้าง ATP ในรากพืช กระบวนการใดกระทบโดยตรงที่สุด', c: ['การแพร่ O₂', 'การออสโมซิสของน้ำ', 'Active Transport แร่ธาตุ', 'การซึมผ่านผนังเซลล์'], a: 2, exp: 'Active Transport ต้องใช้พลังงาน ATP ในการลำเลียงสารต้านความเข้มข้น' },
+        { id: 'q8', s: 'biology', t: 'พันธุศาสตร์', q: 'ผสม GgRr กับ Ggrr (G=ฝักเขียวเด่น, R=เมล็ดกลมเด่น) โอกาสได้ฝักเขียวเมล็ดขรุขระเป็นเท่าใด', c: ['1/8', '3/8', '1/2', '3/4'], a: 1, exp: 'โอกาสได้ G_ เท่ากับ 3/4 และ rr เท่ากับ 1/2 คูณกันได้ 3/8' },
+        { id: 'q9', s: 'earth', t: 'ธรณีแปรสัณฐาน', q: 'เทือกเขาหิมาลัยเกิดจากการเคลื่อนที่ของแผ่นธรณีแบบใดเป็นหลัก', c: ['มหาสมุทรมุดทวีป', 'ทวีปชนทวีป', 'แยกออกจากกัน', 'ไถลผ่านกัน'], a: 1, exp: 'แผ่นทวีปชนกันมีความหนาแน่นใกล้เคียงกัน จึงยกตัวเป็นเทือกเขาสูง' },
+        { id: 'q10', s: 'earth', t: 'ดาราศาสตร์', q: 'สาเหตุหลักที่ทำให้เกิดฤดูกาลบนโลกคือข้อใด', c: ['ระยะห่างจากดวงอาทิตย์', 'แกนโลกเอียงประมาณ 23.5°', 'ความเร็วหมุนรอบตัวเอง', 'แรงดึงดูดดวงจันทร์'], a: 1, exp: 'แกนโลกเอียง 23.5° ทำให้มุมตกกระทบของแสงอาทิตย์เปลี่ยนไปตลอดรอบปี' }
+      ];
 
-    function viewGuide() {
-      return (
-        '<div class="space-y-5">' +
-        '<div class="glass-card rounded-3xl p-5 sm:p-6 space-y-2"><h1 class="font-heading text-2xl sm:text-3xl font-bold text-white">คู่มือและโครงสร้างการเตรียมสอบเข้า KVIS</h1><p class="text-xs sm:text-sm text-slate-300">ภาพรวมแนวทางข้อสอบ จำนวนข้อโดยประมาณ และแผนติว 3 ขั้นตอนสำหรับคนมีเวลาน้อย (อ้างอิงตามประกาศรับสมัครของแต่ละปีการศึกษา)</p></div>' +
-        '<div class="grid grid-cols-1 md:grid-cols-3 gap-4">' +
-        '<div class="glass-card rounded-2xl p-5 space-y-2"><div class="text-xs font-heading text-sky-300">รอบที่ 1 • ช่วงเช้า</div><h2 class="font-heading text-lg font-bold text-white">คณิตศาสตร์</h2><p class="text-xs text-emerald-300">จำนวนข้อโดยประมาณ: ~15–25 ข้อ (เวลา ~2–2.5 ชม.)</p><p class="text-xs text-slate-300 leading-relaxed">เน้นการให้เหตุผล แสดงวิธีทำ และแก้ปัญหาเชิงวิเคราะห์มากกว่าการจำสูตรลัด</p></div>' +
-        '<div class="glass-card rounded-2xl p-5 space-y-2"><div class="text-xs font-heading text-indigo-300">รอบที่ 1 • ช่วงบ่าย</div><h2 class="font-heading text-lg font-bold text-white">วิทยาศาสตร์</h2><p class="text-xs text-emerald-300">จำนวนข้อโดยประมาณ: ~20–30 ข้อ (เวลา ~2–2.5 ชม.)</p><p class="text-xs text-slate-300 leading-relaxed">เน้นโจทย์สถานการณ์ การอ่านกราฟ ตาราง การควบคุมตัวแปร และการเชื่อมโยงหลายวิชา</p></div>' +
-        '<div class="glass-card rounded-2xl p-5 space-y-2"><div class="text-xs font-heading text-amber-300">รอบที่ 1 • เอกสารแนะนำตัว</div><h2 class="font-heading text-lg font-bold text-white">เรียงความ / แนะนำตัว</h2><p class="text-xs text-emerald-300">เวลาโดยประมาณ: ~1 ชม.</p><p class="text-xs text-slate-300 leading-relaxed">เล่าความสนใจด้านวิทย์–คณิต ประสบการณ์การเรียนรู้ และเป้าหมายอย่างเป็นตัวของตัวเอง</p></div>' +
-        '</div>' +
-        '<div class="glass-card rounded-3xl p-5 sm:p-6 space-y-3"><h2 class="font-heading text-lg font-bold text-white">แผนติวเร่งรัด 3 ขั้นตอนสำหรับคนเวลาน้อย</h2><div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs sm:text-sm text-slate-300">' +
-        '<div class="bg-slate-900/80 p-4 rounded-2xl border border-slate-800"><strong class="font-heading text-sky-300 block mb-1">1. เก็บแก่นแท้</strong>ทบทวนคอนเซปต์หลัก ม.ต้น ที่ออกบ่อยก่อน อย่าเพิ่งจมกับหัวข้อซอกหลืบ</div>' +
-        '<div class="bg-slate-900/80 p-4 rounded-2xl border border-slate-800"><strong class="font-heading text-emerald-300 block mb-1">2. ฝึกอ่านโจทย์ยาวและกราฟ</strong>ฝึกวันละ 3–5 ข้อ แล้วอ่านเฉลยเพื่อดูวิธีคิดของคนออกโจทย์</div>' +
-        '<div class="bg-slate-900/80 p-4 rounded-2xl border border-slate-800"><strong class="font-heading text-amber-300 block mb-1">3. จับเวลาและทำข้อที่ได้ก่อน</strong>คัดข้อที่มั่นใจให้ได้คะแนนเต็มก่อน แล้วค่อยทุ่มเวลาให้ข้อซับซ้อน</div>' +
-        '</div></div></div>'
-      );
-    }
-
-    function filteredQs() {
-      if (APP.subj === 'all') return BANK;
-      return BANK.filter(function (x) { return x.s === APP.subj; });
-    }
-
-    function viewPractice() {
-      var list = filteredQs();
-      if (APP.qIdx >= list.length) APP.qIdx = 0;
-      var q = list[APP.qIdx];
-      var info = SUBJ_INFO[q.s] || SUBJ_INFO.math;
-      var tabs = [{ id: 'all', label: 'ทั้งหมด' }];
-      var ks = ['math', 'physics', 'chemistry', 'biology', 'earth'];
-      for (var i = 0; i < ks.length; i++) {
-        tabs.push({ id: ks[i], label: SUBJ_INFO[ks[i]].icon + ' ' + SUBJ_INFO[ks[i]].name });
-      }
-      var tabHtml = '';
-      for (var t = 0; t < tabs.length; t++) {
-        var act = APP.subj === tabs[t].id;
-        tabHtml += '<button type="button" onclick="setSubj(\'' + tabs[t].id + '\')" class="tap-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-heading ' + (act ? 'bg-sky-500 text-slate-950 font-bold' : 'bg-slate-900 text-slate-300 border border-slate-800') + '">' + esc(tabs[t].label) + '</button>';
-      }
-      var chHtml = '';
-      var letters = ['ก', 'ข', 'ค', 'ง'];
-      for (var c = 0; c < q.c.length; c++) {
-        var cls = 'bg-slate-900/90 border-slate-700 text-slate-200';
-        if (APP.shown) {
-          if (c === q.a) cls = 'bg-emerald-500/20 border-emerald-400 text-emerald-200 font-semibold';
-          else if (c === APP.picked) cls = 'bg-rose-500/20 border-rose-400 text-rose-200';
-        } else if (APP.picked === c) {
-          cls = 'bg-sky-500/20 border-sky-400 text-white';
+      var LABS = [
+        {
+          title: 'กรณีศึกษา 1: ความเข้มแสงกับการสังเคราะห์ด้วยแสง',
+          ctx: 'วางสาหร่ายหางกระรอกในสารละลายโซเดียมไบคาร์บอเนต 0.5% อุณหภูมิคงที่ แล้วเปลี่ยนความเข้มแสงและนับฟองแก๊สต่อนาที',
+          ind: 'ความเข้มแสง',
+          dep: 'จำนวนฟองแก๊สต่อนาที',
+          ctrl: 'ชนิดสาหร่าย ความเข้มข้นสารละลาย และอุณหภูมิ',
+          vals: [1, 8, 22, 34, 35],
+          lbls: ['มืด', 'น้อย', 'กลาง', 'สูง', 'อิ่มตัว'],
+          q: 'ข้อสรุปใดถูกต้องที่สุดจากผลการทดลองนี้',
+          c: ['อัตราเพิ่มตามแสงจนถึงจุดอิ่มตัว', 'ฟองแก๊สคือไนโตรเจนล้วน', 'เพิ่มแสงเท่าไรฟองแก๊สก็ไม่ตัน', 'อุณหภูมิไม่มีผลต่อพืช'],
+          a: 0,
+          exp: 'เมื่อถึงจุดอิ่มตัวแสง อัตราการสังเคราะห์ด้วยแสงจะเริ่มคงที่แม้เพิ่มความเข้มแสง'
+        },
+        {
+          title: 'กรณีศึกษา 2: ค่า pH กับการทำงานของเอนไซม์คาตาเลส',
+          ctx: 'เติมเอนไซม์คาตาเลสลงใน H₂O₂ ที่ระดับ pH ต่าง ๆ แล้ววัดปริมาตรแก๊สที่เกิดขึ้นใน 1 นาที',
+          ind: 'ค่า pH ของระบบ',
+          dep: 'ปริมาตรแก๊สใน 1 นาที (cm³)',
+          ctrl: 'ความเข้มข้น H₂O₂ ปริมาณเอนไซม์ และอุณหภูมิ',
+          vals: [4, 16, 38, 14, 2],
+          lbls: ['pH 3', 'pH 5', 'pH 7', 'pH 9', 'pH 11'],
+          q: 'เหตุใดที่ pH 3 และ pH 11 จึงเกิดแก๊สน้อยกว่า pH 7',
+          c: ['โครงสร้างเอนไซม์เสียสภาพในกรด/เบสจัด', 'H₂O₂ กลายเป็นน้ำแข็ง', 'เอนไซม์ชอบกรดแก่ที่สุด', 'แก๊สละลายหมดในกรด'],
+          a: 0,
+          exp: 'เอนไซม์มีช่วง pH ที่เหมาะสม หากกรดหรือเบสจัดเกินไปโครงสร้างบริเวณเร่งจะเปลี่ยน'
         }
-        chHtml += '<button type="button" onclick="pickChoice(' + c + ')" class="tap-btn w-full p-3.5 rounded-2xl border text-left flex items-center gap-3 ' + cls + '"><span class="w-7 h-7 rounded-lg bg-slate-950/70 flex items-center justify-center font-heading text-xs font-bold shrink-0">' + letters[c] + '</span><span class="text-sm">' + esc(q.c[c]) + '</span></button>';
-      }
-      var expHtml = APP.shown ? '<div class="mt-4 p-4 rounded-2xl bg-slate-900 border border-sky-400/30 text-xs sm:text-sm text-slate-200"><strong class="font-heading text-sky-300 block mb-1">เฉลยและแนวคิด:</strong>' + esc(q.exp) + '</div>' : '';
+      ];
 
-      return (
-        '<div class="space-y-4">' +
-        '<div class="flex flex-wrap gap-2">' + tabHtml + '</div>' +
-        '<div class="glass-card rounded-3xl p-5 sm:p-7 space-y-4">' +
-        '<div class="flex items-center justify-between text-xs font-heading text-sky-300"><span>' + info.icon + ' ' + esc(info.name) + ' • ' + esc(q.t) + '</span><span>ข้อที่ ' + (APP.qIdx + 1) + ' / ' + list.length + '</span></div>' +
-        '<h2 class="font-heading text-lg sm:text-xl font-semibold text-white leading-relaxed">' + esc(q.q) + '</h2>' +
-        '<div class="space-y-2.5">' + chHtml + '</div>' +
-        expHtml +
-        '<div class="pt-3 border-t border-slate-800 flex flex-wrap justify-between gap-2">' +
-        '<button type="button" onclick="prevQ()" class="tap-btn px-4 py-2 rounded-xl bg-slate-800 text-xs sm:text-sm font-heading text-slate-200">← ก่อนหน้า</button>' +
-        '<div class="flex gap-2">' +
-        (!APP.shown ? '<button type="button" onclick="checkQ()" class="tap-btn px-5 py-2 rounded-xl bg-sky-500 text-slate-950 font-heading font-bold text-xs sm:text-sm">ตรวจคำตอบ</button>' : '') +
-        '<button type="button" onclick="nextQ()" class="tap-btn px-4 py-2 rounded-xl bg-slate-800 text-xs sm:text-sm font-heading text-white">ข้อถัดไป →</button>' +
-        '</div></div></div></div>'
-      );
+      function esc(s) {
+        if (s === null || s === undefined) return '';
+        return String(s)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;')
+          .replace(/\//g, '&#x2F;');
+      }
+
+     function el(tag, attrs, children) {
+        var node = document.createElement(tag);
+        if (attrs) {
+          var ks = Object.keys(attrs);
+          for (var i = 0; i < ks.length; i++) {
+            var k = ks[i];
+            var v = attrs[k];
+            if (v === null || v === undefined) continue;
+            if (k === 'className') node.className = v;
+            else if (k === 'text') node.textContent = String(v);
+            else if (k === 'onClick' && typeof v === 'function') node.addEventListener('click', v);
+            else if (k === 'style' && typeof v === 'object') {
+              var sk = Object.keys(v);
+              for (var j = 0; j < sk.length; j++) node.style[sk[j]] = v[sk[j]];
+            } else {
+              node.setAttribute(k, String(v));
+            }
+          }
+        }
+        if (children !== undefined && children !== null) {
+          var arr = Array.isArray(children) ? children : [children];
+          for (var c = 0; c < arr.length; c++) {
+            var child = arr[c];
+            if (child === null || child === undefined || child === false) continue;
+            if (typeof child === 'string' || typeof child === 'number') {
+              node.appendChild(document.createTextNode(String(child)));
+            } else {
+              node.appendChild(child);
+            }
+          }
+        }
+        return node;
+      }
+
+      function isPlainObject(val) {
+        return val !== null && typeof val === 'object' && !Array.isArray(val);
+      }
+
+     function isValidItemId(id) {
+        return typeof id === 'string' && /^(q\d+|lab_\d+)$/.test(id);
+      }
+
+      function sanitizeAttempts(raw) {
+        var clean = {};
+        if (!isPlainObject(raw)) return clean;
+        var keys = Object.keys(raw);
+        for (var i = 0; i < keys.length; i++) {
+          var key = keys[i];
+          if (key === '__proto__' || key === 'constructor' || key === 'prototype') continue;
+          if (!isValidItemId(key)) continue;
+          var item = raw[key];
+          if (!isPlainObject(item)) continue;
+          var n = typeof item.n === 'number' && Number.isInteger(item.n) && item.n >= 0 && item.n <= 10000 ? item.n : 0;
+          var c = typeof item.c === 'number' && Number.isInteger(item.c) && item.c >= 0 && item.c <= n ? item.c : 0;
+          clean[key] = { n: n, c: c, ok: Boolean(item.ok) };
+        }
+        return clean;
+      }
+
+      function sanitizeBookmarks(raw) {
+        if (!Array.isArray(raw)) return [];
+        var out = [];
+        for (var i = 0; i < raw.length && out.length < 100; i++) {
+          if (isValidItemId(raw[i]) && out.indexOf(raw[i]) === -1) {
+            out.push(raw[i]);
+          }
+        }
+        return out;
+      }
+
+      function sanitizeAlias(val) {
+        if (typeof val !== 'string') return ALIAS_LIST[0].a;
+        for (var i = 0; i < ALIAS_LIST.length; i++) {
+          if (ALIAS_LIST[i].a === val) return val;
+        }
+        return ALIAS_LIST[0].a;
+      }
+
+     function sanitizeAvatar(val) {
+        if (typeof val !== 'string') return ALIAS_LIST[0].v;
+        for (var i = 0; i < ALIAS_LIST.length; i++) {
+          if (ALIAS_LIST[i].v === val) return val;
+        }
+        return ALIAS_LIST[0].v;
+      }
+
+      function saveSession() {
+        try {
+          if (!window.sessionStorage) return;
+          var payload = {
+            alias: sanitizeAlias(APP.alias),
+            avatar: sanitizeAvatar(APP.avatar),
+            attempts: sanitizeAttempts(APP.attempts),
+            bookmarks: sanitizeBookmarks(APP.bookmarks)
+          };
+          window.sessionStorage.setItem(SESSION_KEY, JSON.stringify(payload));
+        } catch (e) {}
+      }
+
+      function loadSession() {
+        try {
+          if (!window.sessionStorage) return;
+          var raw = window.sessionStorage.getItem(SESSION_KEY);
+          if (!raw || raw.length > MAX_SESSION_BYTES) return;
+          var d = JSON.parse(raw);
+          if (!isPlainObject(d)) return;
+          APP.alias = sanitizeAlias(d.alias);
+          APP.avatar = sanitizeAvatar(d.avatar);
+          APP.attempts = sanitizeAttempts(d.attempts);
+          APP.bookmarks = sanitizeBookmarks(d.bookmarks);
+        } catch (e) {
+          APP.alias = ALIAS_LIST[0].a;
+          APP.avatar = ALIAS_LIST[0].v;
+          APP.attempts = {};
+          APP.bookmarks = [];
+        }
+      }
+
+     function syncNav() {
+        var a = document.getElementById('uiAlias');
+        var av = document.getElementById('uiAvatar');
+        if (a) a.textContent = APP.alias;
+        if (av) av.textContent = APP.avatar;
+
+        var tops = document.querySelectorAll('.nav-top');
+        for (var i = 0; i < tops.length; i++) {
+          var on = tops[i].getAttribute('data-nav') === APP.page;
+          tops[i].className = 'nav-top px-3 py-2 rounded-xl text-sm font-heading ' + (on ? 'bg-sky-500/20 text-sky-300 border border-sky-400/40' : 'text-slate-400 hover:text-white');
+        }
+        var bots = document.querySelectorAll('.nav-bot');
+        for (var j = 0; j < bots.length; j++) {
+          var bon = bots[j].getAttribute('data-nav') === APP.page;
+          bots[j].className = 'nav-bot flex flex-col items-center justify-center py-1.5 rounded-xl ' + (bon ? 'bg-sky-500/20 text-sky-300' : 'text-slate-400');
+        }
+      }
+
+      function pickAlias() {
+        var idx = 0;
+        for (var i = 0; i < ALIAS_LIST.length; i++) {
+          if (ALIAS_LIST[i].a === APP.alias) idx = (i + 1) % ALIAS_LIST.length;
+        }
+        APP.alias = ALIAS_LIST[idx].a;
+        APP.avatar = ALIAS_LIST[idx].v;
+        saveSession();
+        syncNav();
+      }
+
+      function logAns(id, ok) {
+        if (!isValidItemId(id)) return;
+        var hasPrev = Object.prototype.hasOwnProperty.call(APP.attempts, id);
+        var prev = hasPrev ? APP.attempts[id] : { n: 0, c: 0, ok: false };
+        APP.attempts[id] = { n: prev.n + 1, c: prev.c + (ok ? 1 : 0), ok: Boolean(ok) };
+        if (!ok && APP.bookmarks.indexOf(id) === -1) APP.bookmarks.push(id);
+        if (ok) APP.bookmarks = APP.bookmarks.filter(function (x) { return x !== id; });
+        saveSession();
+      }
+
+     function viewHub() {
+        var keys = ['math', 'physics', 'chemistry', 'biology', 'earth'];
+        var cards = [];
+        for (var i = 0; i < keys.length; i++) {
+          (function (k) {
+            var info = SUBJ_INFO[k];
+            cards.push(
+              el('button', {
+                type: 'button',
+                className: 'glass-card rounded-2xl p-4 text-left hover:border-sky-400/40 transition-all',
+                onClick: function () { openSubj(k); }
+              }, [
+                el('div', { className: 'text-2xl mb-1.5', text: info.icon }),
+                el('div', { className: 'font-heading font-semibold text-white', text: info.name }),
+                el('div', { className: 'text-xs text-slate-400 mt-1', text: info.desc })
+              ])
+            );
+          })(keys[i]);
+        }
+
+        return el('div', { className: 'space-y-6' }, [
+          el('section', { className: 'glass-card rounded-3xl p-5 sm:p-7 border border-sky-500/20 space-y-4' }, [
+            el('div', { className: 'inline-block text-xs font-heading px-3 py-1 rounded-full bg-sky-500/15 text-sky-300 border border-sky-400/30', text: 'KVIS Quest • เตรียมสอบเข้า ม.4' }),
+            el('h1', { className: 'font-heading text-2xl sm:text-4xl font-bold text-white leading-tight' }, [
+              'เตรียมความพร้อมสอบเข้าโรงเรียนกำเนิดวิทย์',
+              el('br'),
+              el('span', { className: 'text-sky-300', text: 'เข้าใจง่าย ทันเวลา แม้มีเวลาอ่านน้อย' })
+            ]),
+            el('p', { className: 'text-xs sm:text-base text-slate-300 leading-relaxed max-w-3xl', text: 'รวมคู่มือแนวข้อสอบ จำนวนข้อโดยประมาณ แผนติวเร่งรัด คลังโจทย์แยกวิชา กรณีศึกษาทักษะวิจัย และสนามสอบจำลองจับเวลา' }),
+            el('div', { className: 'flex flex-wrap gap-3 pt-1' }, [
+              el('button', { type: 'button', className: 'tap-btn px-5 py-2.5 rounded-2xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-heading font-bold text-sm', text: '📖 คู่มือและแนวสอบ', onClick: function () { goPage('guide'); } }),
+              el('button', { type: 'button', className: 'tap-btn px-5 py-2.5 rounded-2xl bg-slate-800 hover:bg-slate-700 text-white font-heading text-sm', text: '📚 เริ่มฝึกโจทย์', onClick: function () { goPage('practice'); } }),
+              el('button', { type: 'button', className: 'tap-btn px-5 py-2.5 rounded-2xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/40 text-emerald-300 font-heading text-sm', text: '⏱️ จำลองสนามสอบ', onClick: function () { goPage('mock'); } })
+            ])
+          ]),
+          el('section', { className: 'space-y-3' }, [
+            el('h2', { className: 'font-heading text-lg sm:text-xl font-bold text-white', text: 'รายวิชาหลักที่ออกสอบ' }),
+            el('div', { className: 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4' }, cards)
+          ])
+        ]);
+      }
+
+      function viewGuide() {
+        return el('div', { className: 'space-y-5' }, [
+          el('div', { className: 'glass-card rounded-3xl p-5 sm:p-6 space-y-2' }, [
+            el('h1', { className: 'font-heading text-2xl sm:text-3xl font-bold text-white', text: 'คู่มือและโครงสร้างการเตรียมสอบเข้า KVIS' }),
+            el('p', { className: 'text-xs sm:text-sm text-slate-300', text: 'ภาพรวมแนวทางข้อสอบ จำนวนข้อโดยประมาณ และแผนติว 3 ขั้นตอนสำหรับคนมีเวลาน้อย (อ้างอิงตามประกาศรับสมัครของแต่ละปีการศึกษา)' })
+          ]),
+          el('div', { className: 'grid grid-cols-1 md:grid-cols-3 gap-4' }, [
+            el('div', { className: 'glass-card rounded-2xl p-5 space-y-2' }, [
+              el('div', { className: 'text-xs font-heading text-sky-300', text: 'รอบที่ 1 • ช่วงเช้า' }),
+              el('h2', { className: 'font-heading text-lg font-bold text-white', text: 'คณิตศาสตร์' }),
+              el('p', { className: 'text-xs text-emerald-300', text: 'จำนวนข้อโดยประมาณ: ~15–25 ข้อ (เวลา ~2–2.5 ชม.)' }),
+              el('p', { className: 'text-xs text-slate-300 leading-relaxed', text: 'เน้นการให้เหตุผล แสดงวิธีทำ และแก้ปัญหาเชิงวิเคราะห์มากกว่าการจำสูตรลัด' })
+            ]),
+            el('div', { className: 'glass-card rounded-2xl p-5 space-y-2' }, [
+              el('div', { className: 'text-xs font-heading text-indigo-300', text: 'รอบที่ 1 • ช่วงบ่าย' }),
+              el('h2', { className: 'font-heading text-lg font-bold text-white', text: 'วิทยาศาสตร์' }),
+              el('p', { className: 'text-xs text-emerald-300', text: 'จำนวนข้อโดยประมาณ: ~20–30 ข้อ (เวลา ~2–2.5 ชม.)' }),
+              el('p', { className: 'text-xs text-slate-300 leading-relaxed', text: 'เน้นโจทย์สถานการณ์ การอ่านกราฟ ตาราง การควบคุมตัวแปร และการเชื่อมโยงหลายวิชา' })
+            ]),
+            el('div', { className: 'glass-card rounded-2xl p-5 space-y-2' }, [
+              el('div', { className: 'text-xs font-heading text-amber-300', text: 'รอบที่ 1 • เอกสารแนะนำตัว' }),
+              el('h2', { className: 'font-heading text-lg font-bold text-white', text: 'เรียงความ / แนะนำตัว' }),
+              el('p', { className: 'text-xs text-emerald-300', text: 'เวลาโดยประมาณ: ~1 ชม.' }),
+              el('p', { className: 'text-xs text-slate-300 leading-relaxed', text: 'เล่าความสนใจด้านวิทย์–คณิต ประสบการณ์การเรียนรู้ และเป้าหมายอย่างเป็นตัวของตัวเอง' })
+            ])
+          ]),
+          el('div', { className: 'glass-card rounded-3xl p-5 sm:p-6 space-y-3' }, [
+            el('h2', { className: 'font-heading text-lg font-bold text-white', text: 'แผนติวเร่งรัด 3 ขั้นตอนสำหรับคนเวลาน้อย' }),
+            el('div', { className: 'grid grid-cols-1 md:grid-cols-3 gap-3 text-xs sm:text-sm text-slate-300' }, [
+              el('div', { className: 'bg-slate-900/80 p-4 rounded-2xl border border-slate-800' }, [
+                el('strong', { className: 'font-heading text-sky-300 block mb-1', text: '1. เก็บแก่นแท้' }),
+                'ทบทวนคอนเซปต์หลัก ม.ต้น ที่ออกบ่อยก่อน อย่าเพิ่งจมกับหัวข้อซอกหลืบ'
+              ]),
+              el('div', { className: 'bg-slate-900/80 p-4 rounded-2xl border border-slate-800' }, [
+                el('strong', { className: 'font-heading text-emerald-300 block mb-1', text: '2. ฝึกอ่านโจทย์ยาวและกราฟ' }),
+                'ฝึกวันละ 3–5 ข้อ แล้วอ่านเฉลยเพื่อดูวิธีคิดของคนออกโจทย์'
+              ]),
+              el('div', { className: 'bg-slate-900/80 p-4 rounded-2xl border border-slate-800' }, [
+                el('strong', { className: 'font-heading text-amber-300 block mb-1', text: '3. จับเวลาและทำข้อที่ได้ก่อน' }),
+                'คัดข้อที่มั่นใจให้ได้คะแนนเต็มก่อน แล้วค่อยทุ่มเวลาให้ข้อซับซ้อน'
+              ])
+            ])
+          ])
+        ]);
+      }
+
+      function filteredQs() {
+        if (APP.subj === 'all') return BANK;
+        return BANK.filter(function (x) { return x.s === APP.subj; });
+      }
+
+      function viewPractice() {
+        var list = filteredQs();
+        if (!list.length) {
+          APP.subj = 'all';
+          list = BANK;
+        }
+        if (APP.qIdx < 0 || APP.qIdx >= list.length) APP.qIdx = 0;
+        var q = list[APP.qIdx];
+        var info = SUBJ_INFO[q.s] || SUBJ_INFO.math;
+        var tabs = [{ id: 'all', label: 'ทั้งหมด' }];
+        var ks = ['math', 'physics', 'chemistry', 'biology', 'earth'];
+        for (var i = 0; i < ks.length; i++) {
+          tabs.push({ id: ks[i], label: SUBJ_INFO[ks[i]].icon + ' ' + SUBJ_INFO[ks[i]].name });
+        }
+
+        var tabNodes = [];
+        for (var t = 0; t < tabs.length; t++) {
+          (function (tab) {
+            var act = APP.subj === tab.id;
+            tabNodes.push(
+              el('button', {
+                type: 'button',
+                className: 'tap-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-heading ' + (act ? 'bg-sky-500 text-slate-950 font-bold' : 'bg-slate-900 text-slate-300 border border-slate-800'),
+                text: tab.label,
+                onClick: function () { setSubj(tab.id); }
+              })
+            );
+          })(tabs[t]);
     }
 
-    function viewResearch() {
-      var item = LABS[APP.rIdx] || LABS[0];
-      var bars = '';
-      var maxV = 1;
-      for (var m = 0; m < item.vals.length; m++) if (item.vals[m] > maxV) maxV = item.vals[m];
-      for (var i = 0; i < item.vals.length; i++) {
-        var h = Math.max(8, Math.round((item.vals[i] / maxV) * 120));
-        bars += '<div class="flex-1 flex flex-col items-center justify-end gap-1"><span class="text-[11px] font-heading text-sky-300">' + item.vals[i] + '</span><div class="w-full max-w-[38px] rounded-t-lg bg-sky-400" style="height:' + h + 'px"></div><span class="text-[11px] text-slate-300 text-center">' + esc(item.lbls[i]) + '</span></div>';
-      }
-      var ch = '';
-      var letters = ['ก', 'ข', 'ค', 'ง'];
-      for (var c = 0; c < item.c.length; c++) {
-        var cls = 'bg-slate-900/90 border-slate-700 text-slate-200';
-        if (APP.rShown) {
-          if (c === item.a) cls = 'bg-emerald-500/20 border-emerald-400 text-emerald-200 font-semibold';
-          else if (c === APP.rPicked) cls = 'bg-rose-500/20 border-rose-400 text-rose-200';
-        } else if (APP.rPicked === c) cls = 'bg-cyan-500/20 border-cyan-400 text-white';
-        ch += '<button type="button" onclick="pickLab(' + c + ')" class="tap-btn w-full p-3.5 rounded-2xl border text-left flex items-center gap-3 ' + cls + '"><span class="w-7 h-7 rounded-lg bg-slate-950/70 flex items-center justify-center font-heading text-xs font-bold shrink-0">' + letters[c] + '</span><span class="text-sm">' + esc(item.c[c]) + '</span></button>';
-      }
-      return (
-        '<div class="space-y-5">' +
-        '<div class="flex gap-2"><button type="button" onclick="setLab(0)" class="tap-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-heading ' + (APP.rIdx === 0 ? 'bg-cyan-400 text-slate-950 font-bold' : 'bg-slate-900 text-slate-300 border border-slate-800') + '">กรณีศึกษา 1</button><button type="button" onclick="setLab(1)" class="tap-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-heading ' + (APP.rIdx === 1 ? 'bg-cyan-400 text-slate-950 font-bold' : 'bg-slate-900 text-slate-300 border border-slate-800') + '">กรณีศึกษา 2</button></div>' +
-        '<div class="grid grid-cols-1 lg:grid-cols-2 gap-5">' +
-        '<div class="glass-card rounded-3xl p-5 space-y-4"><h2 class="font-heading text-lg font-bold text-cyan-200">' + esc(item.title) + '</h2><p class="text-xs sm:text-sm text-slate-300">' + esc(item.ctx) + '</p><div class="bg-slate-950/70 p-4 rounded-2xl border border-slate-800 text-xs sm:text-sm space-y-1"><div><strong class="text-sky-300">ตัวแปรต้น:</strong> ' + esc(item.ind) + '</div><div><strong class="text-emerald-300">ตัวแปรตาม:</strong> ' + esc(item.dep) + '</div><div><strong class="text-amber-300">ตัวแปรควบคุม:</strong> ' + esc(item.ctrl) + '</div></div><div class="bg-slate-950/60 p-4 rounded-2xl border border-slate-800"><div class="text-xs font-heading text-slate-400 mb-3">' + esc(item.dep) + '</div><div class="h-[150px] flex items-end gap-2">' + bars + '</div></div></div>' +
-        '<div class="glass-card rounded-3xl p-5 flex flex-col justify-between space-y-4"><div><h3 class="font-heading text-lg font-semibold text-white mb-3">' + esc(item.q) + '</h3><div class="space-y-2.5">' + ch + '</div>' + (APP.rShown ? '<div class="mt-4 p-4 rounded-2xl bg-slate-900 border border-sky-400/30 text-xs sm:text-sm text-slate-200">' + esc(item.exp) + '</div>' : '') + '</div><button type="button" onclick="checkLab()" class="tap-btn w-full py-2.5 rounded-xl bg-cyan-500 text-slate-950 font-heading font-bold text-sm">ตรวจคำตอบ</button></div>' +
-        '</div></div>'
-      );
-    }
+   var letters = ['ก', 'ข', 'ค', 'ง'];
+        var chNodes = [];
+        for (var c = 0; c < q.c.length; c++) {
+          (function (idx) {
+            var cls = 'bg-slate-900/90 border-slate-700 text-slate-200';
+            if (APP.shown) {
+              if (idx === q.a) cls = 'bg-emerald-500/20 border-emerald-400 text-emerald-200 font-semibold';
+              else if (idx === APP.picked) cls = 'bg-rose-500/20 border-rose-400 text-rose-200';
+            } else if (APP.picked === idx) {
+              cls = 'bg-sky-500/20 border-sky-400 text-white';
+            }
+            chNodes.push(
+              el('button', {
+                type: 'button',
+                className: 'tap-btn w-full p-3.5 rounded-2xl border text-left flex items-center gap-3 ' + cls,
+                onClick: function () { pickChoice(idx); }
+              }, [
+                el('span', { className: 'w-7 h-7 rounded-lg bg-slate-950/70 flex items-center justify-center font-heading text-xs font-bold shrink-0', text: letters[idx] || '' }),
+                el('span', { className: 'text-sm', text: q.c[idx] })
+              ])
+            );
+          })(c);
+        }
 
-    function fmtTime(s) {
-      var m = Math.floor(Math.max(0, s) / 60);
-      var sec = Math.max(0, s) % 60;
-      return (m < 10 ? '0' : '') + m + ':' + (sec < 10 ? '0' : '') + sec;
-    }
+        var expNode = APP.shown ? el('div', { className: 'mt-4 p-4 rounded-2xl bg-slate-900 border border-sky-400/30 text-xs sm:text-sm text-slate-200' }, [
+          el('strong', { className: 'font-heading text-sky-300 block mb-1', text: 'เฉลยและแนวคิด:' }),
+          q.exp
+        ]) : null;
 
-    function startMock(n, mins) {
-      if (APP.mockTimer) clearInterval(APP.mockTimer);
-      var copy = BANK.slice().sort(function () { return Math.random() - 0.5; });
-      APP.mockList = copy.slice(0, Math.min(n, copy.length));
-      APP.mockIdx = 0;
-      APP.mockAns = {};
-      APP.mockSec = mins * 60;
-      APP.mockDone = false;
-      APP.mockScore = 0;
-      APP.mockTimer = setInterval(function () {
-        if (!APP.mockList || APP.mockDone) { clearInterval(APP.mockTimer); return; }
-        APP.mockSec -= 1;
-        var el = document.getElementById('mockClock');
-        if (el) el.textContent = fmtTime(APP.mockSec);
-        if (APP.mockSec <= 0) finishMock();
-      }, 1000);
-      render();
-    }
+        return el('div', { className: 'space-y-4' }, [
+          el('div', { className: 'flex flex-wrap gap-2' }, tabNodes),
+          el('div', { className: 'glass-card rounded-3xl p-5 sm:p-7 space-y-4' }, [
+            el('div', { className: 'flex items-center justify-between text-xs font-heading text-sky-300' }, [
+              el('span', { text: info.icon + ' ' + info.name + ' • ' + q.t }),
+              el('span', { text: 'ข้อที่ ' + (APP.qIdx + 1) + ' / ' + list.length })
+            ]),
+            el('h2', { className: 'font-heading text-lg sm:text-xl font-semibold text-white leading-relaxed', text: q.q }),
+            el('div', { className: 'space-y-2.5' }, chNodes),
+            expNode,
+            el('div', { className: 'pt-3 border-t border-slate-800 flex flex-wrap justify-between gap-2' }, [
+              el('button', { type: 'button', className: 'tap-btn px-4 py-2 rounded-xl bg-slate-800 text-xs sm:text-sm font-heading text-slate-200', text: '← ก่อนหน้า', onClick: prevQ }),
+              el('div', { className: 'flex gap-2' }, [
+                !APP.shown ? el('button', { type: 'button', className: 'tap-btn px-5 py-2 rounded-xl bg-sky-500 text-slate-950 font-heading font-bold text-xs sm:text-sm', text: 'ตรวจคำตอบ', onClick: checkQ }) : null,
+                el('button', { type: 'button', className: 'tap-btn px-4 py-2 rounded-xl bg-slate-800 text-xs sm:text-sm font-heading text-white', text: 'ข้อถัดไป →', onClick: nextQ })
+              ])
+            ])
+          ])
+        ]);
+      }
 
-    function finishMock() {
-     if (!APP.mockList || APP.mockDone) return;
-      if (APP.mockTimer) clearInterval(APP.mockTimer);
-      APP.mockDone = true;
-      var sc = 0;
-      for (var i = 0; i < APP.mockList.length; i++) {
-        var q = APP.mockList[i];
-        var ans = APP.mockAns[q.id];
-        var ok = ans === q.a;
-        if (ok) sc += 1;
-        if (typeof ans === 'number') logAns(q.id, ok);
-      }
-      APP.mockScore = sc;
-      render();
-    }
+     function viewResearch() {
+        var item = LABS[APP.rIdx] || LABS[0];
+        var maxV = 1;
+        for (var m = 0; m < item.vals.length; m++) if (item.vals[m] > maxV) maxV = item.vals[m];
 
-    function viewMock() {
-      if (!APP.mockList) {
-        return '<div class="glass-card rounded-3xl p-6 space-y-4"><h1 class="font-heading text-2xl font-bold text-white">จำลองสนามสอบจับเวลา</h1><p class="text-xs sm:text-sm text-slate-300">ฝึกบริหารเวลาทำโจทย์คละวิชา</p><div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2"><button type="button" onclick="startMock(5, 8)" class="tap-btn p-4 rounded-2xl bg-sky-500 text-slate-950 font-heading font-bold text-sm">ชุดไว 5 ข้อ • 8 นาที</button><button type="button" onclick="startMock(10, 15)" class="tap-btn p-4 rounded-2xl bg-indigo-500 text-white font-heading font-bold text-sm">ชุดเต็ม 10 ข้อ • 15 นาที</button></div></div>';
-      }
-      if (APP.mockDone) {
-        return '<div class="glass-card rounded-3xl p-6 text-center space-y-4"><div class="text-sm font-heading text-sky-300">ผลคะแนนจำลองสนามสอบ</div><div class="text-4xl font-heading font-bold text-white">' + APP.mockScore + ' / ' + APP.mockList.length + '</div><p class="text-xs sm:text-sm text-slate-300">ข้อที่ตอบผิดถูกเก็บไว้ในหน้าสถิติให้ทบทวนต่อแล้ว</p><button type="button" onclick="APP.mockList=null;render()" class="tap-btn px-5 py-2.5 rounded-xl bg-sky-500 text-slate-950 font-heading font-bold text-sm">กลับไปเลือกชุดสอบ</button></div>';
-      }
-      var q = APP.mockList[APP.mockIdx];
-      var chosen = APP.mockAns[q.id];
-      var letters = ['ก', 'ข', 'ค', 'ง'];
-      var ch = '';
-      for (var c = 0; c < q.c.length; c++) {
-        ch += '<button type="button" onclick="APP.mockAns[\'' + q.id + '\']=' + c + ';render()" class="tap-btn w-full p-3.5 rounded-2xl border text-left flex items-center gap-3 ' + (chosen === c ? 'bg-sky-500/20 border-sky-400 text-white' : 'bg-slate-900 border-slate-700 text-slate-200') + '"><span class="w-7 h-7 rounded-lg bg-slate-950/70 flex items-center justify-center font-heading text-xs font-bold">' + letters[c] + '</span><span class="text-sm">' + esc(q.c[c]) + '</span></button>';
-      }
-      return (
-        '<div class="glass-card rounded-3xl p-5 sm:p-7 space-y-4">' +
-        '<div class="flex items-center justify-between gap-2"><span class="text-xs sm:text-sm font-heading text-slate-300">ข้อ ' + (APP.mockIdx + 1) + ' / ' + APP.mockList.length + '</span><span id="mockClock" class="px-3 py-1 rounded-xl bg-amber-500/20 text-amber-300 font-heading font-bold text-sm">' + fmtTime(APP.mockSec) + '</span><button type="button" onclick="finishMock()" class="tap-btn px-4 py-2 rounded-xl bg-emerald-500 text-slate-950 font-heading font-bold text-xs sm:text-sm">ส่งข้อสอบ</button></div>' +
-        '<h2 class="font-heading text-lg sm:text-xl font-semibold text-white">' + esc(q.q) + '</h2>' +
-        '<div class="space-y-2.5">' + ch + '</div>' +
-        '<div class="pt-3 border-t border-slate-800 flex justify-between"><button type="button" onclick="APP.mockIdx=Math.max(0,APP.mockIdx-1);render()" class="tap-btn px-4 py-2 rounded-xl bg-slate-800 text-xs sm:text-sm font-heading">← ก่อนหน้า</button><button type="button" onclick="APP.mockIdx=Math.min(APP.mockList.length-1,APP.mockIdx+1);render()" class="tap-btn px-4 py-2 rounded-xl bg-slate-800 text-xs sm:text-sm font-heading">ถัดไป →</button></div></div>'
-      );
-    }
+        var barNodes = [];
+        for (var i = 0; i < item.vals.length; i++) {
+          var h = Math.max(8, Math.round((item.vals[i] / maxV) * 120));
+          barNodes.push(
+            el('div', { className: 'flex-1 flex flex-col items-center justify-end gap-1' }, [
+              el('span', { className: 'text-[11px] font-heading text-sky-300', text: String(item.vals[i]) }),
+              el('div', { className: 'w-full max-w-[38px] rounded-t-lg bg-sky-400', style: { height: h + 'px' } }),
+              el('span', { className: 'text-[11px] text-slate-300 text-center', text: item.lbls[i] })
+            ])
+          );
+        }
 
-    function viewStats() {
-      var tried = 0;
-      var right = 0;
-      var ks = Object.keys(APP.attempts);
-      for (var i = 0; i < ks.length; i++) {
-        var it = APP.attempts[ks[i]];
-        tried += it.n || 0;
-        right += it.c || 0;
-      }
-      var acc = tried > 0 ? Math.round((right / tried) * 100) : 0;
-      return (
-        '<div class="glass-card rounded-3xl p-5 sm:p-7 space-y-4">' +
-        '<div class="flex items-center justify-between"><h1 class="font-heading text-2xl font-bold text-white">สถิติในเซสชันนี้</h1><button type="button" onclick="APP.attempts={};APP.bookmarks=[];saveSession();render()" class="tap-btn px-3.5 py-2 rounded-xl bg-rose-500/20 text-rose-200 text-xs font-heading">ล้างข้อมูล</button></div>' +
-        '<div class="grid grid-cols-3 gap-3 text-center"><div class="bg-slate-900 p-4 rounded-2xl"><div class="text-2xl font-heading font-bold text-sky-300">' + tried + '</div><div class="text-xs text-slate-400">ครั้งที่ทำ</div></div><div class="bg-slate-900 p-4 rounded-2xl"><div class="text-2xl font-heading font-bold text-emerald-300">' + acc + '%</div><div class="text-xs text-slate-400">ความแม่นยำ</div></div><div class="bg-slate-900 p-4 rounded-2xl"><div class="text-2xl font-heading font-bold text-amber-300">' + APP.bookmarks.length + '</div><div class="text-xs text-slate-400">ข้อควรทบทวน</div></div></div>' +
-        '</div>'
-      );
-    }
+        var letters = ['ก', 'ข', 'ค', 'ง'];
+        var chNodes = [];
+        for (var c = 0; c < item.c.length; c++) {
+          (function (idx) {
+            var cls = 'bg-slate-900/90 border-slate-700 text-slate-200';
+            if (APP.rShown) {
+              if (idx === item.a) cls = 'bg-emerald-500/20 border-emerald-400 text-emerald-200 font-semibold';
+              else if (idx === APP.rPicked) cls = 'bg-rose-500/20 border-rose-400 text-rose-200';
+            } else if (APP.rPicked === idx) {
+              cls = 'bg-cyan-500/20 border-cyan-400 text-white';
+            }
+            chNodes.push(
+              el('button', {
+                type: 'button',
+                className: 'tap-btn w-full p-3.5 rounded-2xl border text-left flex items-center gap-3 ' + cls,
+                onClick: function () { pickLab(idx); }
+              }, [
+                el('span', { className: 'w-7 h-7 rounded-lg bg-slate-950/70 flex items-center justify-center font-heading text-xs font-bold shrink-0', text: letters[idx] || '' }),
+                el('span', { className: 'text-sm', text: item.c[idx] })
+              ])
+            );
+          })(c);
+        }
 
-    function render() {
+        return el('div', { className: 'space-y-5' }, [
+          el('div', { className: 'flex gap-2' }, [
+            el('button', { type: 'button', className: 'tap-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-heading ' + (APP.rIdx === 0 ? 'bg-cyan-400 text-slate-950 font-bold' : 'bg-slate-900 text-slate-300 border border-slate-800'), text: 'กรณีศึกษา 1', onClick: function () { setLab(0); } }),
+            el('button', { type: 'button', className: 'tap-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-heading ' + (APP.rIdx === 1 ? 'bg-cyan-400 text-slate-950 font-bold' : 'bg-slate-900 text-slate-300 border border-slate-800'), text: 'กรณีศึกษา 2', onClick: function () { setLab(1); } })
+          ]),
+          el('div', { className: 'grid grid-cols-1 lg:grid-cols-2 gap-5' }, [
+            el('div', { className: 'glass-card rounded-3xl p-5 space-y-4' }, [
+              el('h2', { className: 'font-heading text-lg font-bold text-cyan-200', text: item.title }),
+              el('p', { className: 'text-xs sm:text-sm text-slate-300', text: item.ctx }),
+              el('div', { className: 'bg-slate-950/70 p-4 rounded-2xl border border-slate-800 text-xs sm:text-sm space-y-1' }, [
+                el('div', null, [el('strong', { className: 'text-sky-300', text: 'ตัวแปรต้น: ' }), item.ind]),
+                el('div', null, [el('strong', { className: 'text-emerald-300', text: 'ตัวแปรตาม: ' }), item.dep]),
+                el('div', null, [el('strong', { className: 'text-amber-300', text: 'ตัวแปรควบคุม: ' }), item.ctrl])
+              ]),
+              el('div', { className: 'bg-slate-950/60 p-4 rounded-2xl border border-slate-800' }, [
+                el('div', { className: 'text-xs font-heading text-slate-400 mb-3', text: item.dep }),
+                el('div', { className: 'h-[150px] flex items-end gap-2' }, barNodes)
+              ])
+            ]),
+            el('div', { className: 'glass-card rounded-3xl p-5 flex flex-col justify-between space-y-4' }, [
+              el('div', null, [
+                el('h3', { className: 'font-heading text-lg font-semibold text-white mb-3', text: item.q }),
+                el('div', { className: 'space-y-2.5' }, chNodes),
+                APP.rShown ? el('div', { className: 'mt-4 p-4 rounded-2xl bg-slate-900 border border-sky-400/30 text-xs sm:text-sm text-slate-200', text: item.exp }) : null
+              ]),
+              el('button', { type: 'button', className: 'tap-btn w-full py-2.5 rounded-xl bg-cyan-500 text-slate-950 font-heading font-bold text-sm', text: 'ตรวจคำตอบ', onClick: checkLab })
+            ])
+          ])
+        ]);
+      }
+      function fmtTime(s) {
+        var safe = typeof s === 'number' && Number.isFinite(s) ? Math.max(0, Math.floor(s)) : 0;
+        var m = Math.floor(safe / 60);
+        var sec = safe % 60;
+        return (m < 10 ? '0' : '') + m + ':' + (sec < 10 ? '0' : '') + sec;
+      }
+
+      function stopMockTimer() {
+        if (APP.mockTimer) {
+          clearInterval(APP.mockTimer);
+          APP.mockTimer = null;
+        }
+      }
+
+      function startMock(n, mins) {
+        stopMockTimer();
+        var safeN = Number.isInteger(n) && n > 0 && n <= BANK.length ? n : 5;
+        var safeMins = typeof mins === 'number' && Number.isFinite(mins) && mins > 0 && mins <= 180 ? mins : 8;
+        var copy = BANK.slice().sort(function () { return Math.random() - 0.5; });
+        APP.mockList = copy.slice(0, Math.min(safeN, copy.length));
+        APP.mockIdx = 0;
+        APP.mockAns = {};
+        APP.mockSec = Math.round(safeMins * 60);
+        APP.mockDone = false;
+        APP.mockScore = 0;
+        APP.mockTimer = setInterval(function () {
+          if (!APP.mockList || APP.mockDone) {
+            stopMockTimer();
+            return;
+          }
+          APP.mockSec -= 1;
+          var clock = document.getElementById('mockClock');
+          if (clock) clock.textContent = fmtTime(APP.mockSec);
+          if (APP.mockSec <= 0) finishMock();
+        }, 1000);
+        render();
+      }
+
+      function finishMock() {
+        if (!APP.mockList || APP.mockDone) return;
+        stopMockTimer();
+        APP.mockDone = true;
+        var sc = 0;
+        for (var i = 0; i < APP.mockList.length; i++) {
+          var q = APP.mockList[i];
+          var ans = Object.prototype.hasOwnProperty.call(APP.mockAns, q.id) ? APP.mockAns[q.id] : undefined;
+          var ok = ans === q.a;
+          if (ok) sc += 1;
+          if (typeof ans === 'number') logAns(q.id, ok);
+        }
+        APP.mockScore = sc;
+        render();
+      }
+
+      function viewMock() {
+        if (!APP.mockList) {
+          return el('div', { className: 'glass-card rounded-3xl p-6 space-y-4' }, [
+            el('h1', { className: 'font-heading text-2xl font-bold text-white', text: 'จำลองสนามสอบจับเวลา' }),
+            el('p', { className: 'text-xs sm:text-sm text-slate-300', text: 'ฝึกบริหารเวลาทำโจทย์คละวิชา' }),
+            el('div', { className: 'grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2' }, [
+              el('button', { type: 'button', className: 'tap-btn p-4 rounded-2xl bg-sky-500 text-slate-950 font-heading font-bold text-sm', text: 'ชุดไว 5 ข้อ • 8 นาที', onClick: function () { startMock(5, 8); } }),
+              el('button', { type: 'button', className: 'tap-btn p-4 rounded-2xl bg-indigo-500 text-white font-heading font-bold text-sm', text: 'ชุดเต็ม 10 ข้อ • 15 นาที', onClick: function () { startMock(10, 15); } })
+            ])
+          ]);
+        }
+
+        if (APP.mockDone) {
+          return el('div', { className: 'glass-card rounded-3xl p-6 text-center space-y-4' }, [
+            el('div', { className: 'text-sm font-heading text-sky-300', text: 'ผลคะแนนจำลองสนามสอบ' }),
+            el('div', { className: 'text-4xl font-heading font-bold text-white', text: APP.mockScore + ' / ' + APP.mockList.length }),
+            el('p', { className: 'text-xs sm:text-sm text-slate-300', text: 'ข้อที่ตอบผิดถูกเก็บไว้ในหน้าสถิติให้ทบทวนต่อแล้ว' }),
+            el('button', {
+              type: 'button',
+              className: 'tap-btn px-5 py-2.5 rounded-xl bg-sky-500 text-slate-950 font-heading font-bold text-sm',
+              text: 'กลับไปเลือกชุดสอบ',
+              onClick: function () { APP.mockList = null; render(); }
+            })
+          ]);
+        }
+
+        if (APP.mockIdx < 0 || APP.mockIdx >= APP.mockList.length) APP.mockIdx = 0;
+        var q = APP.mockList[APP.mockIdx];
+        var chosen = Object.prototype.hasOwnProperty.call(APP.mockAns, q.id) ? APP.mockAns[q.id] : undefined;
+        var letters = ['ก', 'ข', 'ค', 'ง'];
+        var chNodes = [];
+        for (var c = 0; c < q.c.length; c++) {
+          (function (idx) {
+            chNodes.push(
+              el('button', {
+                type: 'button',
+                className: 'tap-btn w-full p-3.5 rounded-2xl border text-left flex items-center gap-3 ' + (chosen === idx ? 'bg-sky-500/20 border-sky-400 text-white' : 'bg-slate-900 border-slate-700 text-slate-200'),
+                onClick: function () { APP.mockAns[q.id] = idx; render(); }
+              }, [
+                el('span', { className: 'w-7 h-7 rounded-lg bg-slate-950/70 flex items-center justify-center font-heading text-xs font-bold', text: letters[idx] || '' }),
+                el('span', { className: 'text-sm', text: q.c[idx] })
+              ])
+            );
+          })(c);
+        }
+
+        return el('div', { className: 'glass-card rounded-3xl p-5 sm:p-7 space-y-4' }, [
+          el('div', { className: 'flex items-center justify-between gap-2' }, [
+            el('span', { className: 'text-xs sm:text-sm font-heading text-slate-300', text: 'ข้อ ' + (APP.mockIdx + 1) + ' / ' + APP.mockList.length }),
+            el('span', { id: 'mockClock', className: 'px-3 py-1 rounded-xl bg-amber-500/20 text-amber-300 font-heading font-bold text-sm', text: fmtTime(APP.mockSec) }),
+            el('button', { type: 'button', className: 'tap-btn px-4 py-2 rounded-xl bg-emerald-500 text-slate-950 font-heading font-bold text-xs sm:text-sm', text: 'ส่งข้อสอบ', onClick: finishMock })
+          ]),
+          el('h2', { className: 'font-heading text-lg sm:text-xl font-semibold text-white', text: q.q }),
+          el('div', { className: 'space-y-2.5' }, chNodes),
+          el('div', { className: 'pt-3 border-t border-slate-800 flex justify-between' }, [
+            el('button', { type: 'button', className: 'tap-btn px-4 py-2 rounded-xl bg-slate-800 text-xs sm:text-sm font-heading', text: '← ก่อนหน้า', onClick: function () { APP.mockIdx = Math.max(0, APP.mockIdx - 1); render(); } }),
+            el('button', { type: 'button', className: 'tap-btn px-4 py-2 rounded-xl bg-slate-800 text-xs sm:text-sm font-heading', text: 'ถัดไป →', onClick: function () { APP.mockIdx = Math.min(APP.mockList.length - 1, APP.mockIdx + 1); render(); } })
+          ])
+        ]);
+      }
+
+     function viewStats() {
+        var tried = 0;
+        var right = 0;
+        var ks = Object.keys(APP.attempts);
+        for (var i = 0; i < ks.length; i++) {
+          var key = ks[i];
+          if (!Object.prototype.hasOwnProperty.call(APP.attempts, key)) continue;
+          var it = APP.attempts[key];
+          tried += it.n || 0;
+          right += it.c || 0;
+        }
+        var acc = tried > 0 ? Math.round((right / tried) * 100) : 0;
+
+        return el('div', { className: 'glass-card rounded-3xl p-5 sm:p-7 space-y-4' }, [
+          el('div', { className: 'flex items-center justify-between' }, [
+            el('h1', { className: 'font-heading text-2xl font-bold text-white', text: 'สถิติในเซสชันนี้' }),
+            el('button', {
+              type: 'button',
+              className: 'tap-btn px-3.5 py-2 rounded-xl bg-rose-500/20 text-rose-200 text-xs font-heading',
+              text: 'ล้างข้อมูล',
+              onClick: function () {
+                APP.attempts = {};
+                APP.bookmarks = [];
+                saveSession();
+                render();
+              }
+            })
+          ]),
+          el('div', { className: 'grid grid-cols-3 gap-3 text-center' }, [
+            el('div', { className: 'bg-slate-900 p-4 rounded-2xl' }, [
+              el('div', { className: 'text-2xl font-heading font-bold text-sky-300', text: String(tried) }),
+              el('div', { className: 'text-xs text-slate-400', text: 'ครั้งที่ทำ' })
+            ]),
+            el('div', { className: 'bg-slate-900 p-4 rounded-2xl' }, [
+              el('div', { className: 'text-2xl font-heading font-bold text-emerald-300', text: acc + '%' }),
+              el('div', { className: 'text-xs text-slate-400', text: 'ความแม่นยำ' })
+            ]),
+            el('div', { className: 'bg-slate-900 p-4 rounded-2xl' }, [
+              el('div', { className: 'text-2xl font-heading font-bold text-amber-300', text: String(APP.bookmarks.length) }),
+              el('div', { className: 'text-xs text-slate-400', text: 'ข้อควรทบทวน' })
+            ])
+          ]),
+          el('p', {
+            className: 'text-[11px] text-slate-400',
+            text: 'หมายเหตุ: สถิติและผลคะแนนนี้เก็บใน sessionStorage ฝั่งผู้ใช้เท่านั้น สามารถแก้ไขได้จากเบราว์เซอร์ จึงไม่สามารถใช้เป็นหลักฐานยืนยันผลอย่างเป็นทางการ'
+          })
+        ]);
+      }
+
+      function render() {
+        syncNav();
+        var box = document.getElementById('mainContent');
+        if (!box) return;
+        var node = null;
+        if (APP.page === 'hub') node = viewHub();
+        else if (APP.page === 'guide') node = viewGuide();
+        else if (APP.page === 'practice') node = viewPractice();
+        else if (APP.page === 'research') node = viewResearch();
+        else if (APP.page === 'mock') node = viewMock();
+        else if (APP.page === 'stats') node = viewStats();
+        if (node) box.replaceChildren(node);
+      }
+
+      function goPage(p) {
+        var allowed = { hub: true, guide: true, practice: true, research: true, mock: true, stats: true };
+        if (!Object.prototype.hasOwnProperty.call(allowed, p)) return;
+        APP.page = p;
+        render();
+        window.scrollTo(0, 0);
+      }
+
+      function openSubj(s) {
+        if (!Object.prototype.hasOwnProperty.call(SUBJ_INFO, s)) return;
+        APP.subj = s;
+        APP.qIdx = 0;
+        APP.picked = null;
+        APP.shown = false;
+        APP.page = 'practice';
+        render();
+      }
+
+      function setSubj(s) {
+        if (s !== 'all' && !Object.prototype.hasOwnProperty.call(SUBJ_INFO, s)) return;
+        APP.subj = s;
+        APP.qIdx = 0;
+        APP.picked = null;
+        APP.shown = false;
+        render();
+      }
+
+      function pickChoice(i) {
+        if (!APP.shown && Number.isInteger(i) && i >= 0 && i < 4) {
+          APP.picked = i;
+          render();
+        }
+      }
+
+      function checkQ() {
+        var list = filteredQs();
+        var q = list[APP.qIdx];
+        if (!q || typeof APP.picked !== 'number') return;
+        APP.shown = true;
+        logAns(q.id, APP.picked === q.a);
+        render();
+      }
+
+      function nextQ() {
+        var list = filteredQs();
+        if (!list.length) return;
+        APP.qIdx = (APP.qIdx + 1) % list.length;
+        APP.picked = null;
+        APP.shown = false;
+        render();
+      }
+
+      function prevQ() {
+        var list = filteredQs();
+        if (!list.length) return;
+        APP.qIdx = (APP.qIdx - 1 + list.length) % list.length;
+        APP.picked = null;
+        APP.shown = false;
+        render();
+      }
+
+      function setLab(i) {
+        if (!Number.isInteger(i) || i < 0 || i >= LABS.length) return;
+        APP.rIdx = i;
+        APP.rPicked = null;
+        APP.rShown = false;
+        render();
+      }
+
+      function pickLab(i) {
+        if (!APP.rShown && Number.isInteger(i) && i >= 0 && i < 4) {
+          APP.rPicked = i;
+          render();
+        }
+      }
+
+      function checkLab() {
+        var item = LABS[APP.rIdx];
+        if (!item || typeof APP.rPicked !== 'number') return;
+        APP.rShown = true;
+        logAns('lab_' + APP.rIdx, APP.rPicked === item.a);
+        render();
+      }
+
+      document.addEventListener('click', function (e) {
+        var target = e.target && e.target.closest ? e.target.closest('[data-action]') : null;
+        if (!target) return;
+        var action = target.getAttribute('data-action');
+        var arg = target.getAttribute('data-arg') || '';
+        if (action === 'go-page') goPage(arg);
+        else if (action === 'open-subj') openSubj(arg);
+        else if (action === 'pick-alias') pickAlias();
+      });
+
+      loadSession();
       syncNav();
-      var box = document.getElementById('mainContent');
-      if (!box) return;
-      if (APP.page === 'hub') box.innerHTML = viewHub();
-      else if (APP.page === 'guide') box.innerHTML = viewGuide();
-      else if (APP.page === 'practice') box.innerHTML = viewPractice();
-      else if (APP.page === 'research') box.innerHTML = viewResearch();
-      else if (APP.page === 'mock') box.innerHTML = viewMock();
-      else if (APP.page === 'stats') box.innerHTML = viewStats();
-    }
-
-    function goPage(p) { APP.page = p; render(); window.scrollTo(0, 0); }
-    function openSubj(s) { APP.subj = s; APP.qIdx = 0; APP.picked = null; APP.shown = false; APP.page = 'practice'; render(); }
-    function setSubj(s) { APP.subj = s; APP.qIdx = 0; APP.picked = null; APP.shown = false; render(); }
-    function pickChoice(i) { if (!APP.shown) { APP.picked = i; render(); } }
-    function checkQ() {
-      var list = filteredQs();
-      var q = list[APP.qIdx];
-      if (!q || typeof APP.picked !== 'number') return;
-      APP.shown = true;
-      logAns(q.id, APP.picked === q.a);
-      render();
-    }
-    function nextQ() { var list = filteredQs(); APP.qIdx = (APP.qIdx + 1) % list.length; APP.picked = null; APP.shown = false; render(); }
-    function prevQ() { var list = filteredQs(); APP.qIdx = (APP.qIdx - 1 + list.length) % list.length; APP.picked = null; APP.shown = false; render(); }
-    function setLab(i) { APP.rIdx = i; APP.rPicked = null; APP.rShown = false; render(); }
-    function pickLab(i) { if (!APP.rShown) { APP.rPicked = i; render(); } }
-    function checkLab() {
-      var item = LABS[APP.rIdx];
-      if (!item || typeof APP.rPicked !== 'number') return;
-      APP.rShown = true;
-      logAns('lab_' + APP.rIdx, APP.rPicked === item.a);
-      render();
-    }
-
-    loadSession();
-    syncNav();
+    })();
   </script>
 </body>
 </html>
-    
