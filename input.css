@@ -1,0 +1,38 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    margin: 0;
+    background-color: #070B19;
+    background-image:
+      radial-gradient(circle at 12% 14%, rgba(56, 189, 248, 0.14) 0%, transparent 45%),
+      radial-gradient(circle at 88% 20%, rgba(99, 102, 241, 0.16) 0%, transparent 50%);
+    background-attachment: fixed;
+    color: #F8FAFC;
+    font-family: 'Sarabun', sans-serif;
+    overflow-x: hidden;
+  }
+
+  h1, h2, h3, h4, .font-heading {
+    font-family: 'Kanit', sans-serif;
+  }
+}
+
+.glass-card {
+  background: rgba(15, 23, 42, 0.85);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(148, 163, 184, 0.18);
+}
+
+.tap-btn {
+  min-height: 46px;
+  touch-action: manipulation;
+}
